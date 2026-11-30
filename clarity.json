@@ -490,6 +490,40 @@
     "morto": 0.0,
     "volta": 0.0
    }
+  },
+  "2026-11-29": {
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario": {
+    "sess": 324,
+    "rol": 20239.84,
+    "ativo": 13349.0,
+    "raiva": 0.0,
+    "morto": 21.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario-v2": {
+    "sess": 25,
+    "rol": 1760.0,
+    "ativo": 393.0,
+    "raiva": 0.0,
+    "morto": 2.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada-v2": {
+    "sess": 162,
+    "rol": 9695.0,
+    "ativo": 6504.0,
+    "raiva": 0.0,
+    "morto": 2.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/form-rgv": {
+    "sess": 1,
+    "rol": 100.0,
+    "ativo": 5.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   }
   }
  }
 }
