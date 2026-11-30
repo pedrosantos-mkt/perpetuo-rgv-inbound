@@ -350,7 +350,7 @@ footer p{margin:0 0 8px}
     </div>
     <div class="stamp"><label class="sel-ciclo" id="sel-wrap" hidden><span>Ciclo</span><select id="ciclo"></select></label><span class="sel-ciclo per" id="per-wrap" hidden><span>De</span><input type="date" id="per-de" aria-label="Data inicial"><span>até</span><input type="date" id="per-ate" aria-label="Data final"><button type="button" class="per-x" id="per-limpa" hidden>Ciclo inteiro</button></span><button class="tema" id="tema" type="button" aria-pressed="false"><span class="tema-ico" aria-hidden="true"></span><span id="tema-txt">Tema claro</span></button><span id="stamp"></span><button class="refresh" id="refresh" type="button" hidden>Atualizar agora</button><span class="refresh-msg" id="refresh-msg" aria-live="polite"></span></div>
   </header>
-  <nav class="menu" id="menu" role="tablist" aria-label="Painéis"><button type="button" role="tab" data-v="funil" aria-selected="true">Funil</button><button type="button" role="tab" data-v="criativos" aria-selected="false">Criativos</button><button type="button" role="tab" data-v="paginas" aria-selected="false">Páginas</button><button type="button" role="tab" data-v="metas" aria-selected="false">Metas</button><button type="button" role="tab" data-v="frentes" aria-selected="false">MQL diários frentes</button><button type="button" role="tab" data-v="material" aria-selected="false">Material</button></nav>
+  <nav class="menu" id="menu" role="tablist" aria-label="Painéis"><button type="button" role="tab" data-v="funil" aria-selected="true">Funil</button><button type="button" role="tab" data-v="criativos" aria-selected="false">Criativos</button><button type="button" role="tab" data-v="paginas" aria-selected="false">Páginas</button><button type="button" role="tab" data-v="metas" aria-selected="false">Metas</button><button type="button" role="tab" data-v="frentes" aria-selected="false">MQL diários frentes</button><button type="button" role="tab" data-v="material" aria-selected="false">Material Rico</button></nav>
   <section class="sum" id="sum"></section>
   <section class="detail" id="detail" aria-live="polite"></section>
   <section class="detail" id="cri" hidden></section>
@@ -848,7 +848,7 @@ function renderMaterial(){
       m("Investimento",brl(x.sp)),m("CTR link",pct(div(x.clk,x.imp),2)),m("Visitas",int(x.lpv)),m("Leads",int(x.l)),m("MQL",int(x.m)),m("Qualificação",x.l?pct(div(x.m,x.l),0):"—"),
       m("Custo por lead",x.l?brl(div(x.sp,x.l),2):"sem lead"),m("Custo MQL",x.m?brl(div(x.sp,x.m),2):"sem MQL"),m("Conversão",x.lpv?pct(div(x.l,x.lpv),1):"—"))));});
   box.replaceChildren(
-    sec("Material · Raio X Tributário",`campanhas com [RAIOXTRIB] no nome · de ${dBR(MAT.ini)} até hoje, ${dBR(MAT.ate)}, às ${MAT.hora} (parcial) · não segue o ciclo nem o filtro de datas do painel`,
+    sec("Material Rico · Raio X Tributário",`campanhas com [RAIOXTRIB] no nome · de ${dBR(MAT.ini)} até hoje, ${dBR(MAT.ate)}, às ${MAT.hora} (parcial) · não segue o ciclo nem o filtro de datas do painel`,
       el("div",{class:"kpis",style:"grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:6px"},
         kpi("Investimento",brl(tot.sp),`${camps.length} campanha${camps.length>1?"s":""} · CPM ${brl(div(tot.sp*1000,tot.imp),2)}`,true),
         kpi("Leads",int(tot.l),`custo por lead ${brl(div(tot.sp,tot.l),2)}`),
