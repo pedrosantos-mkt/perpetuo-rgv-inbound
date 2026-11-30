@@ -79,6 +79,13 @@ details.ler dd{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
 .cri-ctl .seg button{appearance:none;border:0;background:var(--panel);color:var(--muted);font:600 12px/1 var(--f-body);padding:10px 12px;cursor:pointer}
 .cri-ctl .seg button[aria-pressed="true"]{background:var(--panel-2);color:var(--fg);box-shadow:inset 0 -2px 0 var(--red)}
 .cri-ctl small{color:var(--faint);font-size:12px}
+.mt-chev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:14px 0 6px}
+.mt-chev > div{background:var(--panel-2);padding:16px 30px 16px 34px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,16px 50%);display:flex;flex-direction:column;gap:6px;min-width:0}
+.mt-chev > div:first-child{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%);border-radius:14px 0 0 14px;padding-left:20px}
+.mt-chev span{font:800 11px/1.2 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.mt-chev b{font-family:var(--f-display);font-size:clamp(20px,2.4vw,28px);font-weight:700;letter-spacing:-.02em}
+.mt-chev small{color:var(--muted);font-size:12px}
+@media (max-width:640px){.mt-chev{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-chev > div,.mt-chev > div:first-child{clip-path:none;border-radius:12px;padding:14px}}
 .cri-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .cri{border:1px solid var(--line-soft);border-radius:16px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .cri .thumb{position:relative;aspect-ratio:4/3;background:var(--panel-2);display:flex;align-items:center;justify-content:center;color:var(--faint);font:700 12px/1 var(--f-body);letter-spacing:.06em}
@@ -343,20 +350,21 @@ footer p{margin:0 0 8px}
     </div>
     <div class="stamp"><label class="sel-ciclo" id="sel-wrap" hidden><span>Ciclo</span><select id="ciclo"></select></label><span class="sel-ciclo per" id="per-wrap" hidden><span>De</span><input type="date" id="per-de" aria-label="Data inicial"><span>até</span><input type="date" id="per-ate" aria-label="Data final"><button type="button" class="per-x" id="per-limpa" hidden>Ciclo inteiro</button></span><button class="tema" id="tema" type="button" aria-pressed="false"><span class="tema-ico" aria-hidden="true"></span><span id="tema-txt">Tema claro</span></button><span id="stamp"></span><button class="refresh" id="refresh" type="button" hidden>Atualizar agora</button><span class="refresh-msg" id="refresh-msg" aria-live="polite"></span></div>
   </header>
-  <nav class="menu" id="menu" role="tablist" aria-label="Painéis"><button type="button" role="tab" data-v="funil" aria-selected="true">Funil</button><button type="button" role="tab" data-v="criativos" aria-selected="false">Criativos</button><button type="button" role="tab" data-v="paginas" aria-selected="false">Páginas</button><button type="button" role="tab" data-v="metas" aria-selected="false">Metas</button><button type="button" role="tab" data-v="frentes" aria-selected="false">MQL diários frentes</button></nav>
+  <nav class="menu" id="menu" role="tablist" aria-label="Painéis"><button type="button" role="tab" data-v="funil" aria-selected="true">Funil</button><button type="button" role="tab" data-v="criativos" aria-selected="false">Criativos</button><button type="button" role="tab" data-v="paginas" aria-selected="false">Páginas</button><button type="button" role="tab" data-v="metas" aria-selected="false">Metas</button><button type="button" role="tab" data-v="frentes" aria-selected="false">MQL diários frentes</button><button type="button" role="tab" data-v="material" aria-selected="false">Material</button></nav>
   <section class="sum" id="sum"></section>
   <section class="detail" id="detail" aria-live="polite"></section>
   <section class="detail" id="cri" hidden></section>
   <section class="detail" id="pags" hidden></section>
   <section class="detail" id="metas" hidden></section>
   <section class="detail" id="frentes" hidden></section>
+  <section class="detail" id="material" hidden></section>
   <dialog class="det" id="det" aria-label="Detalhe do criativo"></dialog>
   <footer id="foot"></footer>
 </div>
 
 <script>
 let DATA = __DATA__;
-const DATA0 = DATA, HIST = DATA.historico||[], LISTA = __LISTA__, METAS = __METAS__, ETAPAS = __ETAPAS__;
+const DATA0 = DATA, HIST = DATA.historico||[], LISTA = __LISTA__, METAS = __METAS__, ETAPAS = __ETAPAS__, MAT = __MATERIAL__;
 // gasto do Meta por etapa (topo, meio, fundo) nos dias do período mostrado
 const etapasDe = () => { const E=ETAPAS[C.nome]; if(!E||!D.length) return null; const a=D[0][0], b=D[D.length-1][0], s=[0,0,0]; for(const [d,v] of Object.entries(E)) if(d>=a&&d<=b) v.forEach((x,i)=>s[i]+=x); return s; };
 const FRENTES = [["Instagram orgânico",[["Stories","utm_source stories ou content stories"],["Direct","utm_source direct ou medium direct-message"],["Bio","utm_source bio ou content bio / link_in_bio"],["Feed / Reels","utm_source instagram + content feed, reels ou Ricardo, sem ManyChat"],["Grupo R1","content Grupo_R1"],["Live","utm_source live ou content live"],["Lançamento","campanha ou source de lançamento"],["Canal de transmissão","source ou content canal_transmissao"],["Comentários ManyChat","utm_term manychat_comentarios (ou source/medium manychat)"]]],
@@ -810,6 +818,52 @@ function tabelaCamps(){
       el("tfoot",{},el("tr",{},td("Total"),td(brl(SPT),H[1]),td(int(K.lead),H[2]),td(int(K.mql),H[3]),td(brl(cmql),H[4]),td(int(K.sql),H[5]),td(brl(custoSql),H[6]),td("100%",H[7]))))));
 }
 
+// aba Material: campanhas [RAIOXTRIB] (material rico Raio X Tributário), fora do ciclo e do filtro de datas do painel
+function renderMaterial(){
+  const box=document.getElementById("material");
+  if(!MAT||!MAT.rows){ box.replaceChildren(el("p",{class:"note",text:"Sem dados das campanhas [RAIOXTRIB]."})); return; }
+  const n=s=>(s||"").trim().toUpperCase();
+  const agrega=(kM,kL)=>{const g=new Map(), at=k=>{if(!g.has(k)) g.set(k,{k,sp:0,imp:0,clk:0,lpv:0,px:0,l:0,m:0}); return g.get(k);};
+    MAT.rows.forEach(r=>{const x=at(kM(r)); x.sp+=r[4]; x.imp+=r[5]; x.clk+=r[6]; x.lpv+=r[7]; x.px+=r[8];});
+    MAT.leads.forEach(l=>{const x=at(kL(l)); x.l++; x.m+=l[4];}); return [...g.values()];};
+  const tot=agrega(()=>"t",()=>"t")[0]||{sp:0,imp:0,clk:0,lpv:0,l:0,m:0};
+  const camps=agrega(r=>n(r[1]),l=>n(l[1])).sort((a,b)=>b.sp-a.sp);
+  const nomeC=Object.fromEntries(Object.keys(MAT.status).map(c=>[n(c),c]));
+  const curto=c=>{const m=(c||"").match(/\[(QUENTE|FRIO)\]/i); return m?m[1][0].toUpperCase()+m[1].slice(1).toLowerCase():c;};
+  const conjs=agrega(r=>n(r[1])+"|"+n(r[2]),l=>n(l[1])+"|"+n(l[2])).sort((a,b)=>b.sp-a.sp);
+  const nomeJ={}; MAT.rows.forEach(r=>nomeJ[n(r[1])+"|"+n(r[2])]=[r[1],r[2]]);
+  const crs=agrega(r=>n(r[3]),l=>n(l[3])).sort((a,b)=>b.sp-a.sp||b.m-a.m);
+  const nomeA={}; MAT.rows.forEach(r=>nomeA[n(r[3])]=r[3]);
+  const dias=agrega(r=>r[0],l=>l[0]).sort((a,b)=>b.k<a.k?-1:1);
+  const H=["Investimento","Impressões","CPM","CTR link","Cliques","Visitas","Connect","Leads","Conversão","Custo por lead","MQL","Qualificação","Custo MQL"];
+  const cel=x=>[brl(x.sp),int(x.imp),brl(div(x.sp*1000,x.imp),2),pct(div(x.clk,x.imp),2),int(x.clk),int(x.lpv),x.clk?pct(Math.min(div(x.lpv,x.clk),1),0):"—",int(x.l),x.lpv?pct(div(x.l,x.lpv),1):"—",x.l?brl(div(x.sp,x.l),2):"—",int(x.m),x.l?pct(div(x.m,x.l),1):"—",x.m?brl(div(x.sp,x.m),2):"—"];
+  const tabela=(titulo,nota,c0,linhas,rodape)=>sec(titulo,nota,el("div",{class:"tw scroll"},el("table",{},el("thead",{},el("tr",{},el("th",{text:c0}),...H.map(h=>el("th",{text:h})))),
+    el("tbody",{},...linhas.map(([cab,x])=>el("tr",{},el("td",{style:"white-space:nowrap"},...cab),...cel(x).map((v,i)=>td(v,H[i]))))),
+    rodape?el("tfoot",{},el("tr",{},td("Total"),...cel(tot).map((v,i)=>td(v,H[i])))):null)));
+  const stt=c=>{const s=MAT.status[nomeC[c]||""]; return el("span",{class:"st "+(s==="ACTIVE"?"on":"off"),text:s==="ACTIVE"?"ATIVA":s?"PAUSADA":"SEM ANÚNCIO"});};
+  const m=(dtx,v)=>el("div",{},el("dt",{text:dtx}),el("dd",{text:v}));
+  const cards=crs.filter(x=>x.sp>0||x.l).map((x,i)=>{const nm=nomeA[x.k]||x.k||"Sem anúncio na UTM", th=el("div",{class:"thumb",text:"CRIATIVO"}), u=MAT.thumbs[nm];
+    if(u){const img=el("img",{src:u,alt:"",loading:"lazy",referrerpolicy:"no-referrer"}); img.addEventListener("error",()=>img.remove()); th.append(img);} th.append(el("span",{class:"rk",text:"#"+(i+1)}));
+    return el("article",{class:"cri pg",style:"cursor:default"},th,el("div",{class:"bd"},el("div",{class:"nm"},el("span",{text:nm})),el("dl",{},
+      m("Investimento",brl(x.sp)),m("CTR link",pct(div(x.clk,x.imp),2)),m("Visitas",int(x.lpv)),m("Leads",int(x.l)),m("MQL",int(x.m)),m("Qualificação",x.l?pct(div(x.m,x.l),0):"—"),
+      m("Custo por lead",x.l?brl(div(x.sp,x.l),2):"sem lead"),m("Custo MQL",x.m?brl(div(x.sp,x.m),2):"sem MQL"),m("Conversão",x.lpv?pct(div(x.l,x.lpv),1):"—"))));});
+  box.replaceChildren(
+    sec("Material · Raio X Tributário",`campanhas com [RAIOXTRIB] no nome · de ${dBR(MAT.ini)} até hoje, ${dBR(MAT.ate)}, às ${MAT.hora} (parcial) · não segue o ciclo nem o filtro de datas do painel`,
+      el("div",{class:"kpis",style:"grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:6px"},
+        kpi("Investimento",brl(tot.sp),`${camps.length} campanha${camps.length>1?"s":""} · CPM ${brl(div(tot.sp*1000,tot.imp),2)}`,true),
+        kpi("Leads",int(tot.l),`custo por lead ${brl(div(tot.sp,tot.l),2)}`),
+        kpi("MQL",int(tot.m),`custo MQL ${brl(div(tot.sp,tot.m),2)}`),
+        kpi("Qualificação",pct(div(tot.m,tot.l),1),"MQL ÷ leads"),
+        kpi("Conversão da página",pct(div(tot.l,tot.lpv),1),`${int(tot.lpv)} visitas · CTR link ${pct(div(tot.clk,tot.imp),2)}`)),
+      el("div",{class:"mt-chev"},...[["CPM",brl(div(tot.sp*1000,tot.imp),2),`${int(tot.imp)} impressões`],["CTR no link",pct(div(tot.clk,tot.imp),2),"das impressões"],
+        ["Connect rate",pct(Math.min(div(tot.lpv,tot.clk),1),0),"dos cliques"],["Conversão da página",pct(div(tot.l,tot.lpv),1),"das visitas"]].map(([a,b,c])=>el("div",{},el("span",{text:a}),el("b",{class:"num",text:b}),el("small",{text:c}))))),
+    tabela("Campanhas","ordenadas por investimento","Campanha",camps.map(x=>[[stt(x.k),curto(nomeC[x.k]||x.k||"Sem campanha na UTM")],x]),true),
+    tabela("Conjuntos","público de cada campanha, pela UTM term","Conjunto",conjs.map(x=>{const [c,j]=nomeJ[x.k]||[x.k.split("|")[0],x.k.split("|")[1]]; return [[el("span",{class:"st off",text:curto(nomeC[n(c)]||c).toUpperCase()}),j||"Sem conjunto na UTM"],x];}),false),
+    sec("Criativos","o mesmo criativo em vários conjuntos vira um cartão só · ordenados por investimento",el("div",{class:"cri-grid"},...cards)),
+    tabela("Dia a dia","mais recente primeiro","Dia",dias.map(x=>[[dBR(x.k)+(x.k===MAT.ate?" · hoje (parcial)":"")],x]),true),
+    el("p",{class:"note",text:`Mídia do Meta (contas MV e Perpétuo RGV), campanhas com [RAIOXTRIB] no nome. Lead = envio do formulário PERPÉTUO RGV na página do Raio X Tributário, 1 por e-mail por dia, sem testes e sem @grupor1.com, ligado à campanha, ao conjunto e ao criativo pelas UTMs. MQL = faixa de faturamento acima de R$ 100 mil/mês no formulário. Qualificação = MQL ÷ leads; conversão = leads ÷ visitas; connect = visitas ÷ cliques. ${MAT.outros?`A página teve mais ${int(MAT.outros)} leads de outras origens (outras campanhas, orgânico), fora desta aba.`:""}`}));
+}
+
 // painel de criativos: todos os criativos do ciclo em cartões, com busca, tipo e ordenação
 let VIEW="funil";
 const CRI={q:"",tipo:"todos",ord:"spend"}, PGS={ord:"spend"};
@@ -1096,11 +1150,14 @@ function mostra(v,push){
   document.getElementById("pags").hidden=v!=="paginas";
   document.getElementById("metas").hidden=v!=="metas";
   document.getElementById("frentes").hidden=v!=="frentes";
-  document.getElementById("sum").hidden=v==="frentes";   // na aba de frentes a faixa de KPIs do ciclo sai
+  document.getElementById("material").hidden=v!=="material";
+  document.getElementById("sum").hidden=v==="frentes"||v==="material";
+  document.getElementById("foot").hidden=v==="material";   // na aba de frentes a faixa de KPIs do ciclo sai
   if(v==="criativos") renderCriativos();
   if(v==="paginas") renderPaginas();
   if(v==="metas") renderMetas();
   if(v==="frentes") renderFrentes();
+  if(v==="material") renderMaterial();
   if(push!==false) atualizaHash();
 }
 function atualizaHash(){
@@ -1215,7 +1272,7 @@ async function trocaCiclo(nome, rolar){
   finally{ sel.disabled=false; }
 }
 (function(){
-  { const ps=decodeURIComponent(location.hash.slice(1)).split("/"); if(ps.includes("criativos")) mostra("criativos",false); if(ps.includes("paginas")) mostra("paginas",false); if(ps.includes("metas")) mostra("metas",false); if(ps.includes("frentes")) mostra("frentes",false); }
+  { const ps=decodeURIComponent(location.hash.slice(1)).split("/"); if(ps.includes("criativos")) mostra("criativos",false); if(ps.includes("paginas")) mostra("paginas",false); if(ps.includes("metas")) mostra("metas",false); if(ps.includes("frentes")) mostra("frentes",false); if(ps.includes("material")) mostra("material",false); }
   if(!LISTA.length) return;   // sem arquivos dos ciclos fechados (ex.: Artifact), o seletor fica escondido
   const sel=document.getElementById("ciclo");
   [{nome:DATA0.ciclo.nome}, ...[...LISTA].reverse()].forEach((c,i)=>sel.append(el("option",{value:c.nome,text:c.nome+(i?"":" · atual")})));
