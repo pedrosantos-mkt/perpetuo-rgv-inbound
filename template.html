@@ -79,12 +79,13 @@ details.ler dd{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
 .cri-ctl .seg button{appearance:none;border:0;background:var(--panel);color:var(--muted);font:600 12px/1 var(--f-body);padding:10px 12px;cursor:pointer}
 .cri-ctl .seg button[aria-pressed="true"]{background:var(--panel-2);color:var(--fg);box-shadow:inset 0 -2px 0 var(--red)}
 .cri-ctl small{color:var(--faint);font-size:12px}
-.mt-chev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:14px 0 6px}
-.mt-chev > div{background:var(--panel-2);padding:16px 30px 16px 34px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,16px 50%);display:flex;flex-direction:column;gap:6px;min-width:0}
+.mt-chev{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:14px 0 6px}
+.mt-chev > div{background:var(--panel-2);padding:16px 22px 16px 28px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,16px 50%);display:flex;flex-direction:column;gap:6px;min-width:0}
 .mt-chev > div:first-child{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%);border-radius:14px 0 0 14px;padding-left:20px}
 .mt-chev span{font:800 11px/1.2 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .mt-chev b{font-family:var(--f-display);font-size:clamp(20px,2.4vw,28px);font-weight:700;letter-spacing:-.02em}
 .mt-chev small{color:var(--muted);font-size:12px}
+@media (max-width:1100px){.mt-chev{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){.mt-chev{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-chev > div,.mt-chev > div:first-child{clip-path:none;border-radius:12px;padding:14px}}
 .cri-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .cri{border:1px solid var(--line-soft);border-radius:16px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column;min-width:0}
@@ -856,7 +857,8 @@ function renderMaterial(){
         kpi("Qualificação",pct(div(tot.m,tot.l),1),"MQL ÷ leads"),
         kpi("Conversão da página",pct(div(tot.l,tot.lpv),1),`${int(tot.lpv)} visitas · CTR link ${pct(div(tot.clk,tot.imp),2)}`)),
       el("div",{class:"mt-chev"},...[["CPM",brl(div(tot.sp*1000,tot.imp),2),`${int(tot.imp)} impressões`],["CTR no link",pct(div(tot.clk,tot.imp),2),"das impressões"],
-        ["Connect rate",pct(Math.min(div(tot.lpv,tot.clk),1),0),"dos cliques"],["Conversão da página",pct(div(tot.l,tot.lpv),1),"das visitas"]].map(([a,b,c])=>el("div",{},el("span",{text:a}),el("b",{class:"num",text:b}),el("small",{text:c}))))),
+        ["Connect rate",pct(Math.min(div(tot.lpv,tot.clk),1),0),"dos cliques"],["Conversão da página",pct(div(tot.l,tot.lpv),1),"das visitas"],
+        ["Leads",int(tot.l),`custo ${brl(div(tot.sp,tot.l),2)}`],["Qualificação",pct(div(tot.m,tot.l),1),"dos leads viram MQL"],["MQL",int(tot.m),`custo ${brl(div(tot.sp,tot.m),2)}`]].map(([a,b,c])=>el("div",{},el("span",{text:a}),el("b",{class:"num",text:b}),el("small",{text:c}))))),
     tabela("Campanhas","ordenadas por investimento","Campanha",camps.map(x=>[[stt(x.k),curto(nomeC[x.k]||x.k||"Sem campanha na UTM")],x]),true),
     tabela("Conjuntos","público de cada campanha, pela UTM term","Conjunto",conjs.map(x=>{const [c,j]=nomeJ[x.k]||[x.k.split("|")[0],x.k.split("|")[1]]; return [[el("span",{class:"st off",text:curto(nomeC[n(c)]||c).toUpperCase()}),j||"Sem conjunto na UTM"],x];}),false),
     sec("Criativos","o mesmo criativo em vários conjuntos vira um cartão só · ordenados por investimento",el("div",{class:"cri-grid"},...cards)),
