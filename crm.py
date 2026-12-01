@@ -31,6 +31,11 @@ FASES = {
     },
 }
 GANHO_BOLETO = '1086562155'
+# negócios das campanhas de material rico (etiquetas em materiais.json, ex.: [RAIOXTRIB]) ficam fora do funil do Perpétuo:
+# aparecem só na aba Material Rico
+_mj = os.path.join(AQUI, 'materiais.json')
+TAGS_MATERIAL = [m['tag'].upper() for m in json.load(open(_mj))['materiais'] if m.get('tag')] if os.path.exists(_mj) else []
+de_material = lambda camp: any(tg in (camp or '').upper() for tg in TAGS_MATERIAL)
 # MQL = negócio do relatório "[CICLO] MQL - PERPÉTUO": pipelines padrão, Boletos e Vendas Principal (RGV), criado no ciclo,
 # fora estas origens do negócio (eventos, indicações, outbound...); mesmo filtro do relatório do HubSpot
 ORIGENS_FORA = ['Indicação - Aluno RGV', 'Palestras', 'Indicação - Clube R1', 'Networking - Nunes', 'Convocação Nacional', 'Instagram - Stories',
@@ -117,9 +122,10 @@ def main():
             j = req('POST', 'https://api.hubapi.com/crm/v3/objects/contacts/batch/read', headers={**H, 'Content-Type': 'application/json'},
                     json={'inputs': [{'id': x} for x in cids[k:k + 100]], 'properties': ['email']})
             for r in j.get('results', []): em[r['id']] = (r['properties'].get('email') or '').strip().lower()
-        out = []
+        out, n_mat = [], 0
         for d in deals:
             p = d['properties']; pipe = p['pipeline']
+            if de_material(p.get('utm_camp')): n_mat += 1; continue
             if pipe == BOLETO:   # o Boletos é a continuação depois da reunião: chegou até o realizado; venda só no Ganho de lá
                 ch = {e: e != 'venda' or p['dealstage'] == GANHO_BOLETO for e in ETAPAS}
             else:
@@ -129,6 +135,7 @@ def main():
             out.append({'id': d['id'], 'dia': cria.astimezone(TZ).date().isoformat(), 'ts': int(cria.timestamp() * 1000), 'pipe': pipe, 'dt': datas(p),
                         'emails': [em[c] for c in ass.get(d['id'], []) if em.get(c)], 'utm_camp': p.get('utm_camp') or '', 'mql': True,
                         **{e: bool(v) for e, v in ch.items()}})
+        print(n_mat, 'negócios de campanhas de material rico fora do Perpétuo', TAGS_MATERIAL)
         print(len(out), 'MQL (negócios do relatório [CICLO] MQL - PERPÉTUO) ·', ' · '.join(f"{e} {sum(x[e] for x in out)}" for e in ETAPAS))
         # visão safra: todo negócio que entrou numa etapa dentro do ciclo, criado no ciclo ou antes (lead de outro ciclo tratado agora)
         a, b = ms(CICLO['ini']), ms(fim + dt.timedelta(1))
@@ -136,6 +143,7 @@ def main():
         for i, d in safra(a, b).items():
             if i not in sf:
                 p = d['properties']
+                if de_material(p.get('utm_camp')): continue
                 sf[i] = {'id': i, 'cria': dt.datetime.fromisoformat(p['createdate'].replace('Z', '+00:00')).astimezone(TZ).date().isoformat(), 'dt': datas(p)}
         ini_s, fim_s = CICLO['ini'].isoformat(), fim.isoformat()
         safra_l = [x for x in sf.values() if any(ini_s <= v <= fim_s for v in x['dt'].values())]
