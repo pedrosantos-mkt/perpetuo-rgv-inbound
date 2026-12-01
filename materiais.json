@@ -1,3 +1,26 @@
-{"materiais": [
-  {"id": "raiox-tributario", "nome": "Raio X Tributário", "pagina": ["raiox", "tribut"], "tag": "RAIOXTRIB", "inicio": "2026-11-25"}
-]}
+{
+ "materiais": [
+  {
+   "id": "raiox-tributario",
+   "nome": "Raio X Tributário",
+   "pagina": [
+    "raiox",
+    "tribut"
+   ],
+   "tag": "RAIOXTRIB",
+   "inicio": "2026-11-25"
+  },
+  {
+   "id": "manual-reforma-tributaria",
+   "nome": "Manual da Reforma Tributária",
+   "contem": [
+    "manual-reforma-tributaria"
+   ],
+   "forms": [
+    "989242db-5e6a-49cf-a0bd-354ad6d4c782"
+   ],
+   "tag": null,
+   "inicio": "2026-12-01"
+  }
+ ]
+}

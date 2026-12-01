@@ -1,4 +1,5 @@
-# Aba Material Rico: um bloco por material cadastrado em materiais.json (nome, palavras da URL da página, etiqueta das
+# Aba Material Rico: um bloco por material cadastrado em materiais.json (nome; "pagina" = todas as palavras na URL, ou "contem" =
+# alguma palavra na URL ou no utm_content; "forms" = forms do HubSpot, padrão PERPETUO RGV; etiqueta das
 # campanhas e data de início). Para cada material:
 #   tráfego  = campanhas com a etiqueta no nome (contas MV e Perpétuo RGV): mídia do Meta por anúncio e por dia;
 #   leads    = envios do form PERPÉTUO RGV na página do material (1 por e-mail por dia, sem teste/@grupor1.com);
@@ -29,9 +30,10 @@ def pago(v):
     return '[yt]' in camp or '[search]' in camp or 'c2g' in camp or ('google' in src and med not in ('organico', 'organic'))
 
 
-def canal(v):
+def canal(v, pg=''):
     src = (v.get('utm_source') or '').strip().lower(); med = (v.get('utm_medium') or '').strip().lower(); tm = (v.get('utm_term') or '').lower()
     if not src and not med: return 'Sem UTM'
+    if src == 'iscas': return 'Instagram · Stories' if 'stories' in pg else 'Iscas (link do material)'
     if 'manychat' in src + med + tm: return 'Comentários ManyChat'
     if src == 'live' or 'live' in med: return 'Live'
     if 'instagram' in src or src in ('ig', 'bio', 'stories', 'direct', 'reels'):
@@ -88,8 +90,8 @@ def meta(tag, desde, ate_):
     return rows, status, thumbs, links
 
 
-def envios(t0):
-    H = HS_HEAD(); u = f'https://api.hubapi.com/form-integrations/v1/submissions/forms/{FORM}'; p = {'limit': 50}; subs = []
+def envios(t0, fid=FORM):
+    H = HS_HEAD(); u = f'https://api.hubapi.com/form-integrations/v1/submissions/forms/{fid}'; p = {'limit': 50}; subs = []
     while True:
         j = req('GET', u, headers=H, params=p); res = j.get('results', [])
         subs += [s for s in res if s['submittedAt'] >= t0]
@@ -128,10 +130,12 @@ def coleta(m):
     rows, status, thumbs, links = meta(tag, ini0, ate_) if tag else ([], {}, {}, {})
     t0 = int(dt.datetime.fromisoformat(ini0).replace(tzinfo=TZ).timestamp() * 1000)
     vistos, leads, fora, prim = set(), [], 0, {}
-    for s in sorted(envios(t0), key=lambda s: s['submittedAt']):
+    subs = [s for f in m.get('forms', [FORM]) for s in envios(t0, f)]
+    for s in sorted(subs, key=lambda s: s['submittedAt']):
         pg = (s.get('pageUrl') or '').lower()
-        if not all(k in pg for k in m['pagina']): continue
         v = {x['name']: x['value'] for x in s['values']}
+        if 'pagina' in m and not all(k in pg for k in m['pagina']): continue
+        if 'contem' in m and not any(k in pg or k in (v.get('utm_content') or '').lower() for k in m['contem']): continue
         em = (v.get('email') or '').lower()
         if not em or 'teste' in em or em.endswith('@grupor1.com') or 'teste' in (v.get('utm_source') or '').lower(): continue
         d = dt.datetime.fromtimestamp(s['submittedAt'] / 1000, TZ).date().isoformat()
@@ -139,7 +143,7 @@ def coleta(m):
         vistos.add((em, d))
         if tag and N(tag) in N(v.get('utm_campaign')): o, c = 't', ''
         elif pago(v): fora += 1; continue
-        else: o, c = 'o', canal(v)
+        else: o, c = 'o', canal(v, pg)
         prim.setdefault(em, d)
         leads.append([d, v.get('utm_campaign', ''), v.get('utm_term', ''), v.get('utm_content', ''), int(mais(v.get('annualrevenue'))), o, c, em])
     sq = sql_por_email({l[7] for l in leads})
