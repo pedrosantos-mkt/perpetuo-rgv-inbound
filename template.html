@@ -95,6 +95,15 @@ details.ler dd{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
 .mt-cols{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}@media (max-width:860px){.mt-cols{grid-template-columns:1fr}}
 .mt-lbl{font:800 10px/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:0 0 8px}
 .mt-selbar{display:flex;gap:18px;align-items:center;margin-bottom:22px;flex-wrap:wrap}.mt-selbar p{margin:0;color:var(--muted);font-size:13px;max-width:560px}
+.cri .rk.mt-rk.bom{background:var(--ok)} .cri .rk.mt-rk.medio{background:var(--warn);color:#1a1a1a} .cri .rk.mt-rk.ruim{background:var(--bad)}
+.mt-flag{position:absolute;left:10px;bottom:10px;font:800 9.5px/1 var(--f-body);letter-spacing:.08em;padding:5px 7px;border-radius:5px;background:rgba(0,0,0,.72)}
+.mt-flag.bom{color:var(--ok)} .mt-flag.medio{color:var(--warn)} .mt-flag.ruim{color:#ff6b80}
+.cri:has(.mt-rk.bom){border-color:rgba(var(--ok-rgb),.45)} .cri:has(.mt-rk.ruim){border-color:rgba(var(--red-rgb),.45)}
+.mt-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)} .mt-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mt-leg i.bom{background:var(--ok)} .mt-leg i.medio{background:var(--warn)} .mt-leg i.ruim{background:var(--bad)}
+.mt-tog{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line-soft);border-radius:999px;padding:4px}
+.mt-tog button{border:0;background:transparent;color:var(--muted);font:800 12px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:10px 16px;border-radius:999px;cursor:pointer}
+.mt-tog button[aria-selected="true"]{background:var(--red);color:#fff}
 .mt-sel{display:flex;flex-direction:column;gap:5px;border:1px solid var(--red);border-radius:12px;padding:10px 14px;background:var(--panel);min-width:320px}
 .mt-sel span{font:800 10px/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .mt-sel select{background:transparent;color:var(--fg);border:0;font:700 16px/1.2 var(--f-display);outline:none;cursor:pointer}
@@ -834,17 +843,22 @@ function tabelaCamps(){
 }
 
 // aba Material: campanhas [RAIOXTRIB] (material rico Raio X Tributário), fora do ciclo e do filtro de datas do painel
-let MSEL=null;
+let MSEL={t:null,o:null}, MCANAL="t";
 function renderMaterial(){
   const box=document.getElementById("material");
   const LM=(MAT&&MAT.materiais)||[];
   if(!LM.length){ box.replaceChildren(el("p",{class:"note",text:"Nenhum material cadastrado."})); return; }
-  const M=LM.find(x=>x.id===MSEL)||LM[0]; MSEL=M.id;
+  // duas listas: tráfego (materiais com campanha paga) e orgânico (materiais divulgados sem anúncio)
+  const ehT=x=>!!x.tag&&(x.rows.length>0||x.leads.some(l=>l[5]==="t")), ehO=x=>!x.tag||x.leads.some(l=>l[5]==="o");
+  const LISTAS={t:LM.filter(ehT),o:LM.filter(ehO)};
+  if(!LISTAS[MCANAL].length) MCANAL=LISTAS.t.length?"t":"o";
+  const LS=LISTAS[MCANAL], M=LS.find(x=>x.id===MSEL[MCANAL])||LS[0]; MSEL[MCANAL]=M.id;
   const n=s=>(s||"").trim().toUpperCase();
-  const LT=M.leads.filter(l=>l[5]==="t"), LO=M.leads.filter(l=>l[5]==="o"), temT=M.rows.length>0||LT.length>0, temO=LO.length>0;
-  const tipo=x=>{const t=x.rows.length||x.leads.some(l=>l[5]==="t"), o=x.leads.some(l=>l[5]==="o"); return t&&o?"tráfego + orgânico":t?"só tráfego":o?"só orgânico":"sem dados ainda";};
-  const sel=el("select",{"aria-label":"Material"},...LM.map(x=>{const o=el("option",{value:x.id,text:`${x.nome} · ${tipo(x)}`}); if(x.id===M.id) o.selected=true; return o;}));
-  sel.addEventListener("change",()=>{MSEL=sel.value; renderMaterial();});
+  const LT=M.leads.filter(l=>l[5]==="t"), LO=M.leads.filter(l=>l[5]==="o"), temT=MCANAL==="t", temO=MCANAL==="o";
+  const tipo=x=>{const a=ehT(x), b=ehO(x); return a&&b?"tráfego + orgânico":a?"só tráfego":"só orgânico";};
+  const sel=el("select",{"aria-label":"Material"},...LS.map(x=>{const o=el("option",{value:x.id,text:x.nome}); if(x.id===M.id) o.selected=true; return o;}));
+  sel.addEventListener("change",()=>{MSEL[MCANAL]=sel.value; renderMaterial();});
+  const tog=el("div",{class:"mt-tog",role:"tablist"},...[["t","Tráfego"],["o","Orgânico"]].map(([k,l])=>{const b=el("button",{type:"button",role:"tab","aria-selected":String(MCANAL===k),text:`${l} · ${LISTAS[k].length}`}); b.addEventListener("click",()=>{MCANAL=k; renderMaterial();}); return b;}));
   const agrega=(kM,kL)=>{const g=new Map(), at=k=>{if(!g.has(k)) g.set(k,{k,sp:0,imp:0,clk:0,lpv:0,l:0,m:0,s:0}); return g.get(k);};
     M.rows.forEach(r=>{const x=at(kM(r)); x.sp+=r[4]; x.imp+=r[5]; x.clk+=r[6]; x.lpv+=r[7];});
     LT.forEach(l=>{const x=at(kL(l)); x.l++; x.m+=l[4]; x.s+=l[7]||0;}); return [...g.values()];};
@@ -867,15 +881,18 @@ function renderMaterial(){
   const m=(dtx,v)=>el("div",{},el("dt",{text:dtx}),el("dd",{text:v}));
   const thumbs=M.thumbs||{}, links=M.links||{};
   const cartao=(x,i,pior)=>{const nm=nomeA[x.k]||x.k||"Sem anúncio na UTM", th=el("div",{class:"thumb",text:"CRIATIVO"}), u=thumbs[nm], ig=links[nm];
-    if(u){const img=el("img",{src:u,alt:"",loading:"lazy",referrerpolicy:"no-referrer"}); img.addEventListener("error",()=>img.remove()); th.append(img);} th.append(el("span",{class:"rk",text:pior?(x.m?brl(div(x.sp,x.m))+" por MQL":"sem MQL"):"#"+(i+1)}));
+    if(u){const img=el("img",{src:u,alt:"",loading:"lazy",referrerpolicy:"no-referrer"}); img.addEventListener("error",()=>img.remove()); th.append(img);} const c=x.m?x.sp/x.m:null, nv=c==null?"ruim":c<=MQLT*0.9?"bom":c<=MQLT*1.1?"medio":"ruim";
+    th.append(el("span",{class:"rk mt-rk "+nv,text:`#${i+1} · ${c==null?"sem MQL":brl(c)+" por MQL"}`}));
+    if(pior) th.append(el("span",{class:"mt-flag "+nv,text:nv==="bom"?"ABAIXO DA MÉDIA":nv==="medio"?"NA MÉDIA":"ACIMA DA MÉDIA"}));
     const nmEl=el("div",{class:"nm"},el("span",{text:nm}));
     if(ig){const a=el("a",{class:"ver",href:ig,target:"_blank",rel:"noopener",title:"Ver no Instagram","aria-label":"Ver o criativo "+nm+" no Instagram"}); a.innerHTML=OLHO; nmEl.append(a);}
     const card=el("article",{class:"cri pg",style:"cursor:default"},ig?el("a",{href:ig,target:"_blank",rel:"noopener",style:"display:block",title:"Ver no Instagram"},th):th,el("div",{class:"bd"},nmEl,el("dl",{},
       m("Investimento",brl(x.sp)),m("CTR link",pct(div(x.clk,x.imp),2)),m("Visitas",int(x.lpv)),m("Leads",int(x.l)),m("MQL",int(x.m)),m("Qualificação",x.l?pct(div(x.m,x.l),0):"—"),
       m("Custo por lead",x.l?brl(div(x.sp,x.l),2):"sem lead"),m("Custo MQL",x.m?brl(div(x.sp,x.m),2):"sem MQL"),m("Conversão",x.lpv?pct(div(x.l,x.lpv),1):"—"))));
     return card;};
-  const cards=crs.filter(x=>x.sp>0||x.l).map((x,i)=>cartao(x,i,false));
   const cmq=x=>x.m?x.sp/x.m:Infinity, MQLT=div(tot.sp,tot.m);
+  // do melhor para o pior custo por MQL; quem gastou sem MQL fica no fim (pelo gasto)
+  const cards=crs.filter(x=>x.k&&(x.sp>0||x.l)).sort((a,b)=>cmq(a)-cmq(b)||b.sp-a.sp).map((x,i)=>cartao(x,i,true));
   const piores=crs.filter(x=>x.k&&x.sp>=50&&cmq(x)>MQLT).sort((a,b)=>cmq(b)-cmq(a)||b.sp-a.sp).slice(0,4);
   const chev=(itens,o)=>el("div",{class:"mt-chev"+(o?" o":""),style:`grid-template-columns:repeat(${itens.length},minmax(0,1fr))`},...itens.map(([a,b,c])=>el("div",{},el("span",{text:a}),el("b",{class:"num",text:b}),el("small",{text:c}))));
   const titulo=(num,txt)=>txt;
@@ -892,30 +909,28 @@ function renderMaterial(){
   // bloco orgânico
   const canais=[...LO.reduce((g,l)=>{const c=l[6]||"Outras origens", x=g.get(c)||{c,l:0,m:0,s:0}; x.l++; x.m+=l[4]; x.s+=l[7]||0; g.set(c,x); return g;},new Map()).values()].sort((a,b)=>b.l-a.l||b.m-a.m);
   const HO=["Leads","MQL","Qualificação","SQL"];
-  const blocoO=temO?sec(titulo("2","Orgânico",true),"quem chegou na página do material sem anúncio pago · canal pela UTM do formulário",
-    chev([["Leads orgânicos",int(org.l),`${pct(div(org.l,L),0)} dos leads do material`],["Qualificação",pct(div(org.m,org.l),0),"viram MQL"],["MQL",int(org.m),"sem custo de mídia"],["SQL",int(org.s),`${pct(div(org.s,org.m),0)} dos MQL`]],true),
-    el("div",{class:"mt-cols"},
+  const blocoO=temO?sec(`${M.nome} · orgânico`,`${dBR(M.inicio)} até hoje, ${dBR(M.ate)}, às ${M.hora} (parcial) · quem chegou no material sem anúncio pago · canal pela UTM do formulário`,
+    org.l?null:el("p",{class:"mt-vazio",text:"Nenhum lead orgânico ainda."}),
+    chev([["Leads orgânicos",int(org.l),"sem anúncio pago"],["Qualificação",pct(div(org.m,org.l),0),"viram MQL"],["MQL",int(org.m),"sem custo de mídia"],["SQL",int(org.s),`${pct(div(org.s,org.m),0)} dos MQL`]],true),
+    el("div",{class:"mt-cols",style:"grid-template-columns:1fr"},
       el("div",{},el("p",{class:"mt-lbl",text:"Canais"}),el("div",{class:"tw"},el("table",{},el("thead",{},el("tr",{},el("th",{text:"Canal"}),...HO.map(h=>el("th",{text:h})))),
         el("tbody",{},...canais.map(x=>el("tr",{},td(x.c),td(int(x.l),HO[0]),td(int(x.m),HO[1]),td(pct(div(x.m,x.l),0),HO[2]),td(int(x.s),HO[3])))),
         el("tfoot",{},el("tr",{},td("Total"),td(int(org.l),HO[0]),td(int(org.m),HO[1]),td(pct(div(org.m,org.l),0),HO[2]),td(int(org.s),HO[3])))))),
-      temT?el("div",{},el("p",{class:"mt-lbl",text:"Orgânico × tráfego no mesmo material"}),el("div",{class:"tw"},el("table",{},el("thead",{},el("tr",{},el("th",{text:""}),el("th",{text:"Tráfego"}),el("th",{text:"Orgânico"}))),
-        el("tbody",{},...[["Leads",int(tot.l),int(org.l)],["Qualificação",pct(div(tot.m,tot.l),0),pct(div(org.m,org.l),0)],["MQL",int(tot.m),int(org.m)],["SQL",int(tot.s),int(org.s)],["% MQL → SQL",pct(div(tot.s,tot.m),0),pct(div(org.s,org.m),0)],["Custo MQL",brl(div(tot.sp,tot.m),2),"—"]].map(([a,b,c])=>el("tr",{},td(a),td(b,"Tráfego"),td(c,"Orgânico"))))))):null)):null;
-  box.replaceChildren(
-    el("div",{class:"mt-selbar"},el("label",{class:"mt-sel"},el("span",{text:"Material"}),sel),
-      el("p",{text:"Escolha o material: aparece o tráfego pago se ele tem campanha com a etiqueta dele, e o orgânico se também foi divulgado sem anúncio."})),
-    resumo,
-    temT?sec(titulo("1","Tráfego pago"),`Meta (contas MV e Perpétuo RGV) · campanhas com [${M.tag}] no nome · leads pelas UTMs`,
+      null)):null;
+  box.replaceChildren(...[
+    el("div",{class:"mt-selbar"},tog,el("label",{class:"mt-sel"},el("span",{text:MCANAL==="t"?"Material · tráfego":"Material · orgânico"}),sel),
+      el("p",{text:MCANAL==="t"?"Materiais com campanha paga: funil, campanhas e criativos de cada um.":"Materiais divulgados sem anúncio: leads, MQL e SQL por canal."})),
+    temT?sec(`${M.nome} · tráfego pago`,`${dBR(M.inicio)} até hoje, ${dBR(M.ate)}, às ${M.hora} (parcial) · Meta (contas MV e Perpétuo RGV) · campanhas com [${M.tag}] no nome · leads pelas UTMs`,
       chev([["Investimento",brl(tot.sp),`CPM ${brl(div(tot.sp*1000,tot.imp),2)}`],["CTR no link",pct(div(tot.clk,tot.imp),2),"das impressões"],
         ["Connect rate",pct(Math.min(div(tot.lpv,tot.clk),1),0),"dos cliques"],["Conversão da página",pct(div(tot.l,tot.lpv),1),"das visitas"],
         ["Leads",int(tot.l),`custo ${brl(div(tot.sp,tot.l),2)}`],["Qualificação",pct(div(tot.m,tot.l),1),"dos leads viram MQL"],["MQL",int(tot.m),`custo ${brl(div(tot.sp,tot.m),2)}`]])):
-      el("p",{class:"mt-vazio",text:"Tráfego pago · nenhuma campanha com a etiqueta deste material, então o bloco de tráfego não aparece."}),
+      null,
     temT?tabela("Campanhas","ordenadas por investimento","Campanha",camps.map(x=>[[stt(x.k),curto(nomeC[x.k]||x.k||"Sem campanha na UTM")],x]),true):null,
     temT?tabela("Conjuntos","público de cada campanha, pela UTM term","Conjunto",conjs.map(x=>{const [c,j]=nomeJ[x.k]||[x.k.split("|")[0],x.k.split("|")[1]]; return [[el("span",{class:"st off",text:curto(nomeC[n(c)]||c).toUpperCase()}),j||"Sem conjunto na UTM"],x];}),false):null,
-    temT&&piores.length?sec("Piores criativos",`maior custo por MQL (qualificado), acima da média do material (${brl(MQLT,2)}) · quem gastou sem trazer MQL vem primeiro · só criativos com R$ 50 ou mais de gasto · clique para ver no Instagram`,el("div",{class:"cri-grid"},...piores.map((x,i)=>cartao(x,i,true)))):null,
-    temT?sec("Criativos","o mesmo criativo em vários conjuntos vira um cartão só · ordenados por investimento · clique na imagem para ver o post no Instagram",el("div",{class:"cri-grid"},...cards)):null,
+    temT?sec("Criativos · do melhor para o pior",el("div",{class:"mt-leg"},el("span",{},el("i",{class:"bom"}),`abaixo da média (${brl(MQLT,2)} por MQL)`),el("span",{},el("i",{class:"medio"}),"na média (±10%)"),el("span",{},el("i",{class:"ruim"}),"acima da média ou sem MQL"),el("span",{text:"· clique na imagem para ver no Instagram"})),el("div",{class:"cri-grid"},...cards)):null,
     temT?tabela("Dia a dia","mais recente primeiro","Dia",dias.map(x=>[[dBR(x.k)+(x.k===M.ate?" · hoje (parcial)":"")],x]),true):null,
     blocoO,
-    el("p",{class:"note",text:`Lead = envio do formulário PERPÉTUO RGV na página do material, 1 por e-mail por dia, sem testes e sem @grupor1.com. Tráfego = lead da campanha do material (UTM com [${M.tag||"—"}]), ligado ao conjunto e ao criativo pelas UTMs; orgânico = lead sem mídia paga, com o canal pela UTM. MQL = faturamento acima de R$ 100 mil/mês no formulário; SQL = a pessoa tem negócio que chegou em Em Agendamento (ou depois) a partir do dia em que baixou o material. Qualificação = MQL ÷ leads; conversão = leads ÷ visitas; connect = visitas ÷ cliques.${M.fora?` A página teve mais ${int(M.fora)} leads de outras campanhas pagas, fora desta aba.`:""}`}));
+    el("p",{class:"note",text:`Lead = envio do formulário PERPÉTUO RGV na página do material, 1 por e-mail por dia, sem testes e sem @grupor1.com. Tráfego = lead da campanha do material (UTM com [${M.tag||"—"}]), ligado ao conjunto e ao criativo pelas UTMs; orgânico = lead sem mídia paga, com o canal pela UTM. MQL = faturamento acima de R$ 100 mil/mês no formulário; SQL = a pessoa tem negócio que chegou em Em Agendamento (ou depois) a partir do dia em que baixou o material. Qualificação = MQL ÷ leads; conversão = leads ÷ visitas; connect = visitas ÷ cliques.${M.fora?` A página teve mais ${int(M.fora)} leads de outras campanhas pagas, fora desta aba.`:""}`})].filter(Boolean));
 }
 
 // painel de criativos: todos os criativos do ciclo em cartões, com busca, tipo e ordenação
