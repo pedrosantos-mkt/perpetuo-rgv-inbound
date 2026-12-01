@@ -1,5 +1,5 @@
 # HubSpot: envios dos forms PERPÉTUO vindos do Meta pago, 1 lead por e-mail por dia; SQL pelo histórico de fase do negócio
-import collections
+import collections, re
 from concurrent.futures import ThreadPoolExecutor
 from comum import *
 
@@ -66,7 +66,8 @@ def origem_organica(s):
     if 'manychat' in src or 'manychat' in med or 'manychat' in (v.get('utm_term') or '').lower(): return 'ManyChat'   # link da DM: utm_term manychat_comentarios
     if src == 'live' or 'live' in med: return 'Live'
     if src in ('instagram', 'ig', 'bio', 'stories', 'reels', 'direct') or 'instagram' in src: return 'Instagram orgânico'
-    if 'youtube' in src or src == 'yt': return 'YouTube orgânico'
+    if 'youtube' in src or src == 'yt' or any(k in re.sub(r'[^a-z0-9]', '', src) for k in ('podcast', 'donocomdono', 'reality', 'jornalr1', 'case', 'china')):
+        return 'YouTube orgânico'   # programas do YouTube vêm com o nome no utm_source
     # CRM: disparos para a base (e-mail, WhatsApp, SMS, HubSpot/RD)
     if any(k in src or k in med for k in ('crm', 'hubspot', 'email', 'e-mail', 'whats', 'disparo', 'sms', 'rdstation', 'base')): return 'CRM'
     if med == 'email': return 'CRM'

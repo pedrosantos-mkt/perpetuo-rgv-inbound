@@ -175,6 +175,10 @@ def origem_de(l):
     return l.get('origem') or 'Outras origens'
 
 
+PROGRAMAS_YT = [('podcast', 'Podcast'), ('donocomdono', 'Dono com Dono'), ('reality', 'Reality'), ('jornalr1', 'Jornal R1'),
+                ('case', 'Cases'), ('china', 'China')]
+
+
 def frente(l):
     """Frente e canal (aba MQL diários frentes) de quem não veio de mídia paga, pela UTM do formulário; None = fora das frentes."""
     if l is None or l['canal'] != 'organico' or 'src' not in l: return None
@@ -182,8 +186,11 @@ def frente(l):
     tem = lambda *ws: any(w in x for w in ws for x in (s, m, c))
     if not s and not m: return None
     if 'manychat' in tm or 'manychat' in s or 'manychat' in m: return 'Instagram orgânico|Comentários ManyChat'   # link da DM do ManyChat: utm_term manychat_comentarios
-    if 'youtube' in s or s == 'yt':
-        return 'YouTube orgânico|' + ('Shorts' if tem('short') else 'Podcast / vlogs' if tem('podcast', 'vlog') else 'Outros do YouTube')
+    # programas do YouTube pelo utm_source (ex.: utm_source=dono-com-dono); utm_source youtube sem programa = Outros do YouTube
+    sn = re.sub(r'[^a-z0-9]', '', s)
+    for chave, nome in PROGRAMAS_YT:
+        if chave in sn: return 'YouTube orgânico|' + nome
+    if 'youtube' in s or s == 'yt': return 'YouTube orgânico|Outros do YouTube'
     if tem('whats', 'wpp', 'zap'):
         return 'Bases|' + ('Grupos de WhatsApp' if tem('grupo', 'group', 'comunidade') else 'WhatsApp 1x1')
     if tem('email', 'e-mail', 'hs_automation', 'hubspot', 'newsletter', 'rdstation'): return 'Bases|E-mail'
