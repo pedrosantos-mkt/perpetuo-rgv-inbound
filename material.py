@@ -1,56 +1,94 @@
-import unicodedata
+# Aba Material Rico: um bloco por material cadastrado em materiais.json (nome, palavras da URL da página, etiqueta das
+# campanhas e data de início). Para cada material:
+#   tráfego  = campanhas com a etiqueta no nome (contas MV e Perpétuo RGV): mídia do Meta por anúncio e por dia;
+#   leads    = envios do form PERPÉTUO RGV na página do material (1 por e-mail por dia, sem teste/@grupor1.com);
+#              lead da campanha do material = tráfego; sem mídia paga = orgânico (canal pela UTM); outra campanha paga = fora;
+#   MQL      = faixa de faturamento +100k/mês no formulário; SQL = negócio da pessoa que chegou em Em Agendamento
+#              (ou depois) a partir do dia em que baixou o material.
+# Se o Meta ou o HubSpot falharem (limite de chamadas), fica o material.json anterior. Grava material.json.
+import unicodedata, sys, comum
 from comum import *
-import sys, comum
-# no limite de chamadas do Meta, desiste mais cedo (3 tentativas) para não segurar a atualização do painel
-_req = comum.req
+
+_req = comum.req   # no limite de chamadas do Meta, desiste mais cedo (3 tentativas) para não segurar o painel
 comum.req = req = lambda m, u, tries=3, **kw: _req(m, u, tries=tries, **kw)
+CONTAS = ['act_171474008015977', 'act_696363384474339']   # MV e Perpétuo RGV
+FORM = '920761b7-fa8b-4782-8c33-859fae7b1a8e'            # [FORM][TI<>MKT][RGV] - PERPETUO RGV
+N = lambda s: unicodedata.normalize('NFD', s or '').encode('ascii', 'ignore').decode().upper().strip()
 
 
-def coleta():
+def mais(fx):
+    fx = (fx or '').strip()
+    if not fx: return False
+    if fx.replace('.', '').isdigit(): return float(fx) >= 100000
+    return not (fx.startswith('Menor que 100') or fx.startswith('<'))
 
-    CONTAS = ['act_171474008015977', 'act_696363384474339']   # MV e Perpétuo RGV
-    TAG = 'RAIOXTRIB'
-    DESDE = '2026-11-01'
-    FORM = '920761b7-fa8b-4782-8c33-859fae7b1a8e'            # [FORM][TI<>MKT][RGV] - PERPETUO RGV
-    N = lambda s: unicodedata.normalize('NFD', s or '').encode('ascii', 'ignore').decode().upper().strip()
-    ate_ = hoje().isoformat()
-    filtro = json.dumps([{'field': 'campaign.name', 'operator': 'CONTAIN', 'value': TAG}])
 
-    rows, camps, ads = [], {}, []
+def pago(v):
+    src = (v.get('utm_source') or '').lower(); med = (v.get('utm_medium') or '').lower(); camp = (v.get('utm_campaign') or '').lower()
+    if med in ('cpc', 'paid', 'paid_social') or src.startswith('meta_') or (src in ('facebook', 'fb') and med != 'organico'): return True
+    return '[yt]' in camp or '[search]' in camp or 'c2g' in camp or ('google' in src and med not in ('organico', 'organic'))
+
+
+def canal(v):
+    src = (v.get('utm_source') or '').strip().lower(); med = (v.get('utm_medium') or '').strip().lower(); tm = (v.get('utm_term') or '').lower()
+    if not src and not med: return 'Sem UTM'
+    if 'manychat' in src + med + tm: return 'Comentários ManyChat'
+    if src == 'live' or 'live' in med: return 'Live'
+    if 'instagram' in src or src in ('ig', 'bio', 'stories', 'direct', 'reels'):
+        for k, n in (('stor', 'Stories'), ('bio', 'Bio'), ('direct', 'Direct'), ('transmiss', 'Canal de transmissão')):
+            if k in med or k in src: return 'Instagram · ' + n
+        return 'Instagram · Feed / Reels'
+    if 'youtube' in src or src == 'yt': return 'YouTube'
+    if 'whats' in src + med: return 'WhatsApp · bases'
+    if 'email' in src + med or 'e-mail' in src + med or 'hubspot' in src or 'crm' in src: return 'E-mail · bases'
+    return 'Outras origens'
+
+
+def meta(tag, desde, ate_):
+    filtro = json.dumps([{'field': 'campaign.name', 'operator': 'CONTAIN', 'value': tag}])
+    rows, ads, status = [], set(), {}
     for act in CONTAS:
         for r in meta_all(f'{act}/insights', {'level': 'ad', 'time_increment': 1, 'filtering': filtro, 'limit': 500,
-                                               'time_range': json.dumps({'since': DESDE, 'until': ate_}),
-                                               'fields': 'campaign_id,campaign_name,adset_name,ad_name,ad_id,spend,impressions,inline_link_clicks,actions'}):
+                                               'time_range': json.dumps({'since': desde, 'until': ate_}),
+                                               'fields': 'campaign_name,adset_name,ad_name,ad_id,spend,impressions,inline_link_clicks,actions'}):
             a = {x['action_type']: float(x['value']) for x in r.get('actions', [])}
             rows.append([r['date_start'], r['campaign_name'], r['adset_name'], r['ad_name'], round(float(r.get('spend', 0)), 2),
                          int(r.get('impressions', 0)), int(r.get('inline_link_clicks', 0)), int(a.get('landing_page_view', 0)),
                          int(a.get('offsite_conversion.fb_pixel_lead', a.get('lead', 0)))])
-            camps.setdefault(r['campaign_id'], r['campaign_name'])
-            ads.append(r['ad_id'])
-        for c in meta_all(f'{act}/campaigns', {'fields': 'id,name,effective_status', 'filtering': filtro, 'limit': 200}):
-            if c['id'] in camps: camps[c['id']] = c['name'] + '\t' + c['effective_status']
-    status = {v.split('\t')[0]: (v.split('\t')[1] if '\t' in v else '') for v in camps.values()}
-
-    # miniatura de cada anúncio (pelo nome; o mesmo criativo roda em vários conjuntos), 720 px pelo batch
-    thumbs, ids = {}, sorted(set(ads))
-    for i in range(0, len(ids), 50):
-        b = [{'method': 'GET', 'relative_url': f'{x}?fields=name,creative{{thumbnail_url.width(720).height(720)}}'} for x in ids[i:i + 50]]
+            ads.add(r['ad_id'])
+        if any(r for r in rows):
+            for c in meta_all(f'{act}/campaigns', {'fields': 'name,effective_status', 'filtering': filtro, 'limit': 200}):
+                status[c['name']] = c['effective_status']
+    # imagem do criativo em resolução cheia (a do feed, pelo hash em /adimages) e link do post no Instagram
+    thumbs, links = {}, {}
+    for act in CONTAS:
         try:
-            for r in req('POST', 'https://graph.facebook.com/v21.0/', data={'batch': json.dumps(b), 'access_token': META_TOKEN()}):
-                if r and r.get('code') == 200:
-                    j = json.loads(r['body']); u = (j.get('creative') or {}).get('thumbnail_url')
-                    if u: thumbs.setdefault(j['name'], u)
-        except Exception as e: print('miniaturas:', e)
+            lista = meta_all(f'{act}/ads', {'fields': 'id,name,creative{image_url,thumbnail_url,instagram_permalink_url,asset_feed_spec{images}}',
+                                            'filtering': filtro, 'limit': 100})
+            lista = [x for x in lista if x['id'] in ads]
+            hashes = {}
+            for x in lista:
+                c = x.get('creative') or {}
+                ims = ((c.get('asset_feed_spec') or {}).get('images') or [])
+                feed = [i for i in ims if not any('stor' in (l.get('name') or '').lower() for l in i.get('adlabels', []))] or ims
+                if feed and feed[0].get('hash'): hashes[x['name']] = feed[0]['hash']
+                elif c.get('image_url'): thumbs.setdefault(x['name'], c['image_url'])
+                if c.get('instagram_permalink_url'): links.setdefault(x['name'], c['instagram_permalink_url'])
+                if c.get('thumbnail_url'): thumbs.setdefault('~' + x['name'], c['thumbnail_url'])
+            hs = sorted(set(hashes.values()))
+            url = {}
+            for i in range(0, len(hs), 50):
+                for im in meta_all(f'{act}/adimages', {'hashes': json.dumps(hs[i:i + 50]), 'fields': 'hash,url,permalink_url'}):
+                    url[im['hash']] = im.get('url') or im.get('permalink_url')
+            for nm, h in hashes.items():
+                if url.get(h): thumbs.setdefault(nm, url[h])
+        except Exception as e: print('imagens dos criativos:', str(e)[:120])
+    for k in [k for k in thumbs if k.startswith('~')]:   # sem imagem cheia, fica a miniatura
+        v = thumbs.pop(k); thumbs.setdefault(k[1:], v)
+    return rows, status, thumbs, links
 
-    ini = min((r[0] for r in rows if r[4] > 0), default=DESDE)
-    t0 = int(dt.datetime.fromisoformat(ini).replace(tzinfo=TZ).timestamp() * 1000)
 
-    def mais(fx):
-        fx = (fx or '').strip()
-        if not fx: return False
-        if fx.replace('.', '').isdigit(): return float(fx) >= 100000
-        return not (fx.startswith('Menor que 100') or fx.startswith('<'))
-
+def envios(t0):
     H = HS_HEAD(); u = f'https://api.hubapi.com/form-integrations/v1/submissions/forms/{FORM}'; p = {'limit': 50}; subs = []
     while True:
         j = req('GET', u, headers=H, params=p); res = j.get('results', [])
@@ -58,29 +96,68 @@ def coleta():
         a = j.get('paging', {}).get('next', {}).get('after')
         if not a or (res and res[-1]['submittedAt'] < t0): break
         p = {'limit': 50, 'after': a}
-    vistos, leads, outros = set(), [], 0
-    for s in sorted(subs, key=lambda s: s['submittedAt']):
+    return subs
+
+
+def sql_por_email(emails):
+    """Dia em que cada e-mail teve negócio chegando em Em Agendamento (ou depois), pelo histórico de fase do HubSpot."""
+    import crm
+    H = {**HS_HEAD(), 'Content-Type': 'application/json'}; em = sorted(emails); cont = {}
+    for i in range(0, len(em), 100):
+        j = req('POST', 'https://api.hubapi.com/crm/v3/objects/contacts/search', headers=H, json={
+            'filterGroups': [{'filters': [{'propertyName': 'email', 'operator': 'IN', 'values': em[i:i + 100]}]}], 'properties': ['email'], 'limit': 100})
+        cont.update({c['id']: (c['properties'].get('email') or '').lower() for c in j.get('results', [])})
+    deal_em, ids = {}, list(cont)
+    for i in range(0, len(ids), 100):
+        j = req('POST', 'https://api.hubapi.com/crm/v4/associations/contacts/deals/batch/read', headers=H, json={'inputs': [{'id': x} for x in ids[i:i + 100]]})
+        for r in j.get('results', []):
+            for t in r['to']: deal_em[str(t['toObjectId'])] = cont[str(r['from']['id'])]
+    out, ds = {}, list(deal_em)
+    for i in range(0, len(ds), 100):
+        j = req('POST', 'https://api.hubapi.com/crm/v3/objects/deals/batch/read', headers=H, json={'inputs': [{'id': x} for x in ds[i:i + 100]], 'properties': crm.PROPS})
+        for d in j.get('results', []):
+            p = d['properties']
+            if p.get('pipeline') not in (crm.PRINCIPAL, crm.PADRAO, crm.BOLETO): continue
+            s = crm.datas(p).get('sql')
+            if s: e = deal_em[d['id']]; out[e] = min(out.get(e, s), s)
+    return out
+
+
+def coleta(m):
+    tag, ini0, ate_ = m.get('tag'), m['inicio'], hoje().isoformat()
+    rows, status, thumbs, links = meta(tag, ini0, ate_) if tag else ([], {}, {}, {})
+    t0 = int(dt.datetime.fromisoformat(ini0).replace(tzinfo=TZ).timestamp() * 1000)
+    vistos, leads, fora, prim = set(), [], 0, {}
+    for s in sorted(envios(t0), key=lambda s: s['submittedAt']):
         pg = (s.get('pageUrl') or '').lower()
-        if 'raiox' not in pg or 'tribut' not in pg: continue
+        if not all(k in pg for k in m['pagina']): continue
         v = {x['name']: x['value'] for x in s['values']}
         em = (v.get('email') or '').lower()
         if not em or 'teste' in em or em.endswith('@grupor1.com') or 'teste' in (v.get('utm_source') or '').lower(): continue
         d = dt.datetime.fromtimestamp(s['submittedAt'] / 1000, TZ).date().isoformat()
         if (em, d) in vistos: continue
         vistos.add((em, d))
-        if TAG not in N(v.get('utm_campaign')): outros += 1; continue
-        leads.append([d, v.get('utm_campaign', ''), v.get('utm_term', ''), v.get('utm_content', ''), int(mais(v.get('annualrevenue')))])
+        if tag and N(tag) in N(v.get('utm_campaign')): o, c = 't', ''
+        elif pago(v): fora += 1; continue
+        else: o, c = 'o', canal(v)
+        prim.setdefault(em, d)
+        leads.append([d, v.get('utm_campaign', ''), v.get('utm_term', ''), v.get('utm_content', ''), int(mais(v.get('annualrevenue'))), o, c, em])
+    sq = sql_por_email({l[7] for l in leads})
+    for l in leads:   # SQL: o negócio chegou em Em Agendamento no dia do download ou depois; o e-mail não vai para a página
+        e = l.pop(); l.append(int(bool(sq.get(e)) and sq[e] >= prim[e] and l[0] == prim[e]))
+    print(m['nome'], '· tráfego R$', round(sum(r[4] for r in rows)), '·', sum(l[5] == 't' for l in leads), 'leads de tráfego ·',
+          sum(l[5] == 'o' for l in leads), 'orgânicos ·', sum(l[4] for l in leads), 'MQL ·', sum(l[7] for l in leads), 'SQL ·', fora, 'de outras campanhas pagas')
+    return {**{k: m[k] for k in ('id', 'nome', 'inicio')}, 'tag': tag, 'ate': ate_, 'hora': dt.datetime.now(TZ).strftime('%H:%M'),
+            'status': status, 'rows': rows, 'leads': leads, 'fora': fora, 'thumbs': thumbs, 'links': links}
 
-    out = {'ini': ini, 'ate': ate_, 'hora': dt.datetime.now(TZ).strftime('%H:%M'), 'status': status, 'rows': rows, 'leads': leads,
-           'outros': outros, 'thumbs': thumbs}
-    json.dump(out, open(os.path.join(AQUI, 'material.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-    sp = sum(r[4] for r in rows)
-    print(len(status), 'campanhas', TAG, '· R$', round(sp), '·', len(leads), 'leads ·', sum(l[4] for l in leads), 'MQL ·',
-          outros, 'leads da página fora das campanhas ·', len(thumbs), 'miniaturas')
 
-
-try:
-    coleta()
-except Exception as e:
-    print('Material Rico: coleta falhou (', str(e)[:120], ') · mantém o material.json anterior')
-    sys.exit(0)
+arq = os.path.join(AQUI, 'material.json')
+antes = json.load(open(arq)) if os.path.exists(arq) else {}
+antes = {x['id']: x for x in antes.get('materiais', [])}
+out = []
+for m in json.load(open(os.path.join(AQUI, 'materiais.json')))['materiais']:
+    try: out.append(coleta(m))
+    except Exception as e:
+        print(m['nome'], ': coleta falhou (', str(e)[:120], ') · mantém o dado anterior')
+        if m['id'] in antes: out.append(antes[m['id']])
+json.dump({'materiais': out}, open(arq, 'w'), ensure_ascii=False, separators=(',', ':'))
