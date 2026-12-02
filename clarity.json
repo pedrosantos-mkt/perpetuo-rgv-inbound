@@ -646,6 +646,104 @@
     "morto": 0.0,
     "volta": 0.0
    }
+  },
+  "2026-12-01": {
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario": {
+    "sess": 316,
+    "rol": 22150.31,
+    "ativo": 8583.0,
+    "raiva": 0.0,
+    "morto": 19.0,
+    "volta": 2.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada-v2": {
+    "sess": 314,
+    "rol": 18238.59,
+    "ativo": 10219.0,
+    "raiva": 0.0,
+    "morto": 3.0,
+    "volta": 2.0
+   },
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria": {
+    "sess": 1,
+    "rol": 95.25,
+    "ativo": 338.0,
+    "raiva": 0.0,
+    "morto": 1.0,
+    "volta": 1.0
+   },
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario-v2": {
+    "sess": 22,
+    "rol": 1361.0,
+    "ativo": 294.0,
+    "raiva": 0.0,
+    "morto": 1.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/stories-formulario": {
+    "sess": 57,
+    "rol": 5682.06,
+    "ativo": 2157.0,
+    "raiva": 0.0,
+    "morto": 3.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria-obrigado": {
+    "sess": 1,
+    "rol": 87.5,
+    "ativo": 182.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada": {
+    "sess": 1,
+    "rol": 4.0,
+    "ativo": 4.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/video-midia-social": {
+    "sess": 7,
+    "rol": 364.0,
+    "ativo": 252.0,
+    "raiva": 0.0,
+    "morto": 2.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/proibido-perder-venda-obrigado": {
+    "sess": 1,
+    "rol": 68.0,
+    "ativo": 31.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/form-rgv": {
+    "sess": 2,
+    "rol": 200.0,
+    "ativo": 10.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-v31": {
+    "sess": 1,
+    "rol": 83.0,
+    "ativo": 5.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/caixaforte1": {
+    "sess": 1,
+    "rol": 34.0,
+    "ativo": 30.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   }
   }
  }
 }
