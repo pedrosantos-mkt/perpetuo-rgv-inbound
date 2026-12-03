@@ -744,6 +744,104 @@
     "morto": 0.0,
     "volta": 0.0
    }
+  },
+  "2026-12-02": {
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario": {
+    "sess": 409,
+    "rol": 26434.72,
+    "ativo": 7571.0,
+    "raiva": 1.0,
+    "morto": 20.0,
+    "volta": 7.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada-v2": {
+    "sess": 216,
+    "rol": 12242.35,
+    "ativo": 7232.0,
+    "raiva": 0.0,
+    "morto": 3.0,
+    "volta": 1.0
+   },
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario-v2": {
+    "sess": 28,
+    "rol": 1434.7,
+    "ativo": 1101.0,
+    "raiva": 0.0,
+    "morto": 2.0,
+    "volta": 1.0
+   },
+   "ricardonunes.metodorgv.com.br/stories-formulario": {
+    "sess": 47,
+    "rol": 4642.0,
+    "ativo": 1312.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/caixa-forte-empresa-forte": {
+    "sess": 6,
+    "rol": 305.68,
+    "ativo": 315.0,
+    "raiva": 0.0,
+    "morto": 1.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-aula": {
+    "sess": 10,
+    "rol": 445.12,
+    "ativo": 1604.0,
+    "raiva": 1.0,
+    "morto": 2.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria-obrigado": {
+    "sess": 1,
+    "rol": 75.0,
+    "ativo": 9.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada": {
+    "sess": 1,
+    "rol": 4.0,
+    "ativo": 1.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/video-midia-social": {
+    "sess": 1,
+    "rol": 41.0,
+    "ativo": 2.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/quiz2": {
+    "sess": 1,
+    "rol": 100.0,
+    "ativo": 5.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-video": {
+    "sess": 4,
+    "rol": 295.52,
+    "ativo": 180.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 1.0
+   },
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria": {
+    "sess": 2,
+    "rol": 89.0,
+    "ativo": 8.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   }
   }
  }
 }
