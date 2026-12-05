@@ -916,6 +916,72 @@
     "morto": 0.0,
     "volta": 0.0
    }
+  },
+  "2026-12-04": {
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario": {
+    "sess": 272,
+    "rol": 19633.0,
+    "ativo": 5629.0,
+    "raiva": 0.0,
+    "morto": 13.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada": {
+    "sess": 2,
+    "rol": 17.0,
+    "ativo": 9.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/stories-formulario": {
+    "sess": 27,
+    "rol": 2652.0,
+    "ativo": 669.0,
+    "raiva": 0.0,
+    "morto": 1.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario-v2": {
+    "sess": 16,
+    "rol": 1063.84,
+    "ativo": 388.0,
+    "raiva": 0.0,
+    "morto": 3.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada-v2": {
+    "sess": 144,
+    "rol": 8275.69,
+    "ativo": 5883.0,
+    "raiva": 1.0,
+    "morto": 3.0,
+    "volta": 1.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-aula": {
+    "sess": 3,
+    "rol": 138.0,
+    "ativo": 162.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/caixa-forte-empresa-forte": {
+    "sess": 1,
+    "rol": 33.0,
+    "ativo": 4.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-video": {
+    "sess": 2,
+    "rol": 117.0,
+    "ativo": 30.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 1.0
+   }
   }
  }
 }
