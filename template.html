@@ -391,7 +391,8 @@ let DATA = __DATA__;
 const DATA0 = DATA, HIST = DATA.historico||[], LISTA = __LISTA__, METAS = __METAS__, ETAPAS = __ETAPAS__, MAT = __MATERIAL__;
 // gasto do Meta por etapa (topo, meio, fundo) nos dias do período mostrado
 const etapasDe = () => { const E=ETAPAS[C.nome]; if(!E||!D.length) return null; const a=D[0][0], b=D[D.length-1][0], s=[0,0,0]; for(const [d,v] of Object.entries(E)) if(d>=a&&d<=b) v.forEach((x,i)=>s[i]+=x); return s; };
-const FRENTES = [["Instagram orgânico",[["Stories","utm_source stories ou content stories"],["Direct","utm_source direct ou medium direct-message"],["Bio","utm_source bio ou content bio / link_in_bio"],["Feed / Reels","utm_source instagram + content feed, reels ou Ricardo, sem ManyChat"],["Grupo R1","content Grupo_R1"],["Live","utm_source live ou content live"],["Lançamento","campanha ou source de lançamento"],["Canal de transmissão","source ou content canal_transmissao"],["Comentários ManyChat","utm_term manychat_comentarios (ou source/medium manychat)"]]],
+const FRENTES = [["Tráfego pago",[["Meta · página","anúncio [FF] do Meta com UTM paga, formulário da página"],["Meta · Lead Ads","formulário nativo do Meta (Lead Ads)"],["Google Ads","utm_source google/youtube pago ou campanha [SEARCH]/[YT]"]]],
+  ["Instagram orgânico",[["Stories","utm_source stories ou content stories"],["Direct","utm_source direct ou medium direct-message"],["Bio","utm_source bio ou content bio / link_in_bio"],["Feed / Reels","utm_source instagram + content feed, reels ou Ricardo, sem ManyChat"],["Grupo R1","content Grupo_R1"],["Live","utm_source live ou content live"],["Lançamento","campanha ou source de lançamento"],["Canal de transmissão","source ou content canal_transmissao"],["Comentários ManyChat","utm_term manychat_comentarios (ou source/medium manychat)"]]],
   ["YouTube orgânico",[["Podcast","utm_source podcast"],["Dono com Dono","utm_source dono-com-dono"],["Reality","utm_source reality"],["Jornal R1","utm_source jornal-r1"],["Cases","utm_source cases"],["China","utm_source china"],["Outros do YouTube","utm_source youtube sem o nome do programa"]]],
   ["Bases",[["E-mail","source ou medium email, hubspot, hs_automation"],["WhatsApp 1x1","source whatsapp ou wppcrm, sem grupo"],["Grupos de WhatsApp","source whatsapp + content grupo"],["Outras bases","crm, disparo, sms"]]]];   // metas de leads por ciclo (metas.json)   // ciclo atual embutido; os fechados vêm de c/<ciclo>.json
 const HORAS=[6,9,12,15,18,21];   // horários das rodadas (BRT, aos :17), declarado antes do render
@@ -1199,16 +1200,17 @@ function renderFrentes(){
     return el("div",{class:"fr-dia"},el("div",{class:"t"},"MQL por dia",el("small",{text:`${int(t.mql)} MQL · ${dec(div(t.mql,nd))}/dia${md?` · meta ${dec(md)}/dia (${int(metaF[fr])} no ciclo)`:" · sem meta por dia cadastrada"}`})),wrap);};
   const blocos=FRENTES.map(([fr,canais])=>{const t=totF[fr], tb=el("tbody");
     canais.forEach(([ca,utm])=>{const o=(por[fr]||{})[ca]; if(!o&&/^Outr/.test(ca)) return; tb.append(linha(ca,o||z(),t,"",utm));});
-    return el("div",{class:"fr-bloco"},el("h5",{},fr,el("small",{text:`${int(t.mql)} MQL · ${pct(div(t.mql,mqlTodos),1)} de todos os MQL`})),
+    const inv=fr==="Tráfego pago"?`investimento ${brl(SPT)} · custo por MQL ${brl(div(SPT,t.mql))} · `:"";
+    return el("div",{class:"fr-bloco"},el("h5",{},fr,el("small",{text:`${inv}${int(t.mql)} MQL · ${pct(div(t.mql,mqlTodos),1)} de todos os MQL`})),
       el("div",{class:"tw",style:"border-radius:12px 12px 0 0"},el("table",{},el("thead",{},el("tr",{},...H.map((h,i)=>el("th",i===7?{class:"utm",text:h}:{text:h})))),tb,
         el("tfoot",{},linha("Total da frente",t,t,"sub","")))),grafico(fr));});
-  box.replaceChildren(sec("MQL diários frentes",`${C.nome} · leads e MQL das redes sociais e das bases, pela UTM do formulário PERPÉTUO no HubSpot${DATA.recorte?` · período de ${dBR(DATA.recorte.ini)} a ${dBR(DATA.recorte.fim)}`:""}`,
+  box.replaceChildren(sec("MQL diários frentes",`${C.nome} · leads e MQL do tráfego pago, das redes sociais e das bases, pela UTM do formulário PERPÉTUO no HubSpot${DATA.recorte?` · período de ${dBR(DATA.recorte.ini)} a ${dBR(DATA.recorte.fim)}`:""}`,
     el("div",{class:"kpis"},
       kpi("MQL das frentes",int(T.mql),`${pct(div(T.mql,mqlTodos),1)} de ${int(mqlTodos)} MQL · ${int(T.lead)} leads · ${int(T.sql)} SQL · ${int(T.venda)} cadeiras`,true),
       ...FRENTES.map(([fr])=>{const t=totF[fr]; return kpi(fr,int(t.mql),`${pct(div(t.mql,mqlTodos),1)} dos MQL · ${int(t.lead)} lead${t.lead===1?"":"s"} · ${int(t.sql)} SQL · ${int(t.venda)} cadeira${t.venda===1?"":"s"}`);})),
     ...blocos,
     el("div",{class:"fr-leg"},el("span",{},el("i"),"MQL no dia"),el("span",{},el("i",{class:"p"}),"hoje (parcial)"),el("span",{},el("i",{class:"m"}),"meta por dia")),
-    el("p",{class:"note",text:"Lead = pessoa que preencheu formulário PERPÉTUO; MQL = negócio do relatório [CICLO] MQL - PERPÉTUO, ligado ao formulário que a pessoa preencheu antes de o negócio nascer; vendas da Planilha Comercial. Cada canal sai da UTM desse formulário. Mídia paga (Meta e Google), formulário sem UTM e negócio sem formulário ficam fora das frentes; por isso o % de todos os MQL não soma 100%. O gráfico mostra o ciclo inteiro; com o filtro De/Até, os dias fora do período ficam em cinza."})));
+    el("p",{class:"note",text:"Lead = pessoa que preencheu formulário PERPÉTUO; MQL = negócio do relatório [CICLO] MQL - PERPÉTUO, ligado ao formulário que a pessoa preencheu antes de o negócio nascer; vendas da Planilha Comercial. Cada canal sai da UTM desse formulário. Tráfego pago = formulário vindo de anúncio do Meta (página ou Lead Ads) ou do Google Ads; o investimento é o do card do topo (Meta [FF] + Google). Formulário sem UTM e negócio sem formulário ficam fora das frentes; por isso o % de todos os MQL não soma 100%. O gráfico mostra o ciclo inteiro; com o filtro De/Até, os dias fora do período ficam em cinza."})));
 }
 
 function mostra(v,push){

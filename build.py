@@ -215,10 +215,10 @@ def atrib(l):
     if l['canal'] == 'google':
         k = sem_rgv(l['camp']) or 'SEMCAMPANHA'
         G_NOME.setdefault(k, l['camp'].strip())
-        return {'o': o, 't': {'Google Ads (Search e YouTube)': 1.0}, 'p': 'Google Ads (Search e YouTube)', 'c': None, 'm': None, 'g': k}
+        return {'o': o, 't': {'Google Ads (Search e YouTube)': 1.0}, 'p': 'Google Ads (Search e YouTube)', 'c': None, 'm': None, 'g': k, 'f': 'Tráfego pago|Google Ads'}
     a = atribui(l)
     return {'o': o, 't': {g: round(w, 6) for g, w in a['tags'].items()}, 'p': a['page'], 'c': a['ad'] or '(sem anúncio na UTM)',
-            'm': a['camp'] if a['camp'] in cmp else ('·' + a['camp'] if a['camp'] else '·'), 'g': None}
+            'm': a['camp'] if a['camp'] in cmp else ('·' + a['camp'] if a['camp'] else '·'), 'g': None, 'f': 'Tráfego pago|' + o}
 
 
 ATTR, ATTR_IX = [], {}   # atribuições únicas: o filtro de datas no navegador refaz os quadros a partir delas
