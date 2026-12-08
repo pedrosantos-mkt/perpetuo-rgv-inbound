@@ -9,7 +9,7 @@
   --bg:#0d0d0d; --panel:#1a1a1a; --panel-2:#202020; --line:rgba(254,0,38,.35); --line-soft:rgba(255,255,255,.09);
   --fg:#ffffff; --muted:rgba(255,255,255,.64); --faint:rgba(255,255,255,.42);
   --red:#fe0026; --red-2:#ff3352; --red-deep:#b8001c; --red-soft:rgba(254,0,38,.12); --on-red:#ffffff;
-  --ok:#3ec46d; --warn:#ff8a1f; --bad:#ff4d5e;
+  --ok:#3ec46d; --warn:#ff8a1f; --bad:#ff4d5e; --azul:#4da3ff;
   --ink-rgb:255,255,255; --shade-rgb:0,0,0; --red-rgb:254,0,38; --ok-rgb:62,196,109;
   --f-body:"Rethink Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-display:"Bricolage Grotesque","Rethink Sans",system-ui,sans-serif;
@@ -19,7 +19,7 @@
   --bg:#f2f2f2; --panel:#ffffff; --panel-2:#f7f7f7; --line:rgba(184,0,28,.32); --line-soft:rgba(20,20,20,.1);
   --fg:#141414; --muted:#5c5c5c; --faint:#808080;
   --red:#d1001f; --red-2:#fe0026; --red-deep:#b8001c; --red-soft:rgba(209,0,31,.08); --on-red:#ffffff;
-  --ok:#1d8a46; --warn:#b85c00; --bad:#c8102e;
+  --ok:#1d8a46; --warn:#b85c00; --bad:#c8102e; --azul:#1a66c9;
   --ink-rgb:20,20,20; --shade-rgb:20,20,20; --red-rgb:209,0,31; --ok-rgb:29,138,70;
   color-scheme:light;
 }
@@ -225,7 +225,7 @@ dialog.det::backdrop{background:rgba(0,0,0,.72)}
 .sum > div{background:var(--panel);padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .sum b{font-family:var(--f-display);font-size:clamp(20px,2.2vw,26px);white-space:nowrap;font-weight:700;letter-spacing:-.02em}
 .sum small{color:var(--muted);font-size:12px}
-.ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)} .azul{color:var(--azul)}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 
@@ -455,7 +455,7 @@ function renderTop(){
     ["Leads",int(K.lead),`pessoas no HubSpot · CPL ${brl(cpl)}`,""],
     ["MQL",int(K.mql),METAS[C.nome]&&!DATA.recorte?`${pct(div(K.mql,METAS[C.nome].total),0)} da meta de ${int(METAS[C.nome].total)} · ${pct(div(K.mql,K.lead),0)} dos leads`:SM?`${pct(div(K.mql,K.lead),0)} dos leads`:`meta até ${dBR(DATA.ate)}: ${int(metaAte)} · ${pct(K.mql/metaAte,0)}`,SM?"":tone(K.mql,metaAte,false)],
     ["Custo por MQL",brl(cmql),"meta "+brl(META.cpl),tone(cmql,META.cpl)],
-    ["SQL",int(K.sql),`${pct(txSql,1)} dos MQL · meta ${pct(META.sqlTx,0)}`,tone(txSql,META.sqlTx,false)],
+    ["SQL",int(K.sql),`${pct(txSql,1)} dos MQL · meta ${pct(META.sqlTx,0)}`,"azul"],
     ["Custo por SQL",brl(custoSql),"meta "+brl(META.custoSql),tone(custoSql,META.custoSql)]];
   s.replaceChildren(...it.map(([l,v,sm,t])=>el("div",{},el("span",{class:"cap",text:l}),el("b",{class:"num "+t,text:v}),el("small",{text:sm}))));
 }
