@@ -27,6 +27,7 @@ jobs:
           HUBSPOT_TOKEN: ${{ secrets.HUBSPOT_TOKEN }}
           VENDAS_URL: ${{ secrets.VENDAS_URL }}
           CLARITY_TOKEN: ${{ secrets.CLARITY_TOKEN }}
+          GURU_TOKEN: ${{ secrets.GURU_TOKEN }}
         run: ./atualizar.sh
       - name: Guardar o Clarity do dia
         run: |
