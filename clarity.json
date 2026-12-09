@@ -1156,6 +1156,88 @@
     "morto": 0.0,
     "volta": 0.0
    }
+  },
+  "2026-12-08": {
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario": {
+    "sess": 263,
+    "rol": 16020.53,
+    "ativo": 4425.0,
+    "raiva": 0.0,
+    "morto": 16.0,
+    "volta": 1.0
+   },
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria": {
+    "sess": 102,
+    "rol": 2219.67,
+    "ativo": 3973.0,
+    "raiva": 0.0,
+    "morto": 7.0,
+    "volta": 15.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-aula": {
+    "sess": 26,
+    "rol": 1447.66,
+    "ativo": 585.0,
+    "raiva": 0.0,
+    "morto": 1.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/stories-formulario": {
+    "sess": 83,
+    "rol": 8211.57,
+    "ativo": 3144.0,
+    "raiva": 0.0,
+    "morto": 8.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada-v2": {
+    "sess": 112,
+    "rol": 7655.64,
+    "ativo": 4215.0,
+    "raiva": 0.0,
+    "morto": 3.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria-obrigado": {
+    "sess": 69,
+    "rol": 6079.5,
+    "ativo": 2910.0,
+    "raiva": 0.0,
+    "morto": 7.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada": {
+    "sess": 2,
+    "rol": 8.0,
+    "ativo": 32.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario-v2": {
+    "sess": 18,
+    "rol": 969.6,
+    "ativo": 362.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/caixa-forte-empresa-forte": {
+    "sess": 1,
+    "rol": 100.0,
+    "ativo": 159.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-video": {
+    "sess": 1,
+    "rol": 68.0,
+    "ativo": 93.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   }
   }
  }
 }
