@@ -84,6 +84,9 @@ details.ler dd{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
 .mt-chev > div:first-child{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%);border-radius:14px 0 0 14px;padding-left:20px}
 .mt-chev span{font:800 11px/1.2 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .mt-chev b{font-family:var(--f-display);font-size:clamp(20px,2.4vw,28px);font-weight:700;letter-spacing:-.02em}
+.mt-chev.lt b{font-size:clamp(17px,1.7vw,22px);white-space:nowrap} .mt-chev.lt > div{padding-left:24px;padding-right:18px}
+@media (max-width:1100px){.mt-chev.lt{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+.mt-chev b.ok{color:var(--ok)} .mt-chev b.warn{color:var(--warn)} .mt-chev b.bad{color:var(--bad)}
 .mt-chev small{color:var(--muted);font-size:12px}
 @media (max-width:1100px){.mt-chev{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){.mt-chev{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-chev > div,.mt-chev > div:first-child{clip-path:none;border-radius:12px;padding:14px}}
@@ -855,15 +858,20 @@ function renderMaterial(){
   if(!LISTAS[MCANAL].length) MCANAL=LISTAS.t.length?"t":"o";
   const LS=LISTAS[MCANAL], M=LS.find(x=>x.id===MSEL[MCANAL])||LS[0]; MSEL[MCANAL]=M.id;
   const n=s=>(s||"").trim().toUpperCase();
+  const LTK=Array.isArray(M.compras)&&MCANAL==="t", PL=M.plano||{}, CPT=LTK?M.compras.filter(c=>!M.tag||(c[1]||"").toUpperCase().includes(M.tag)):[];
+  // faixa do planejamento: [verde, amarelo]; menor = quanto menor melhor (CPM, CPA, custo por MQL)
+  const fx=(v,f,menor)=>v==null||!isFinite(v)||!f?"":menor?(v<=f[0]?"ok":v<=f[1]?"warn":"bad"):(v>=f[0]?"ok":v>=f[1]?"warn":"bad");
   const LT=M.leads.filter(l=>l[5]==="t"), LO=M.leads.filter(l=>l[5]==="o"), temT=MCANAL==="t", temO=MCANAL==="o";
   const tipo=x=>{const a=ehT(x), b=ehO(x); return a&&b?"tráfego + orgânico":a?"só tráfego":"só orgânico";};
   const sel=el("select",{"aria-label":"Material"},...LS.map(x=>{const o=el("option",{value:x.id,text:x.nome}); if(x.id===M.id) o.selected=true; return o;}));
   sel.addEventListener("change",()=>{MSEL[MCANAL]=sel.value; renderMaterial();});
   const tog=el("div",{class:"mt-tog",role:"tablist"},...[["t","Tráfego"],["o","Orgânico"]].map(([k,l])=>{const b=el("button",{type:"button",role:"tab","aria-selected":String(MCANAL===k),text:`${l} · ${LISTAS[k].length}`}); b.addEventListener("click",()=>{MCANAL=k; renderMaterial();}); return b;}));
-  const agrega=(kM,kL)=>{const g=new Map(), at=k=>{if(!g.has(k)) g.set(k,{k,sp:0,imp:0,clk:0,lpv:0,l:0,m:0,s:0}); return g.get(k);};
+  const agrega=(kM,kL)=>{const g=new Map(), at=k=>{if(!g.has(k)) g.set(k,{k,sp:0,imp:0,clk:0,lpv:0,l:0,m:0,ml:0,s:0,cp:0,cq:0}); return g.get(k);};
     M.rows.forEach(r=>{const x=at(kM(r)); x.sp+=r[4]; x.imp+=r[5]; x.clk+=r[6]; x.lpv+=r[7];});
-    LT.forEach(l=>{const x=at(kL(l)); x.l++; x.m+=l[4]; x.s+=l[7]||0;}); return [...g.values()];};
-  const tot=agrega(()=>"t",()=>"t")[0]||{sp:0,imp:0,clk:0,lpv:0,l:0,m:0,s:0};
+    LT.forEach(l=>{const x=at(kL(l)); x.l++; x.ml+=l[4]; x.s+=l[7]||0;});
+    CPT.forEach(c=>{const x=at(kL(c)); x.cp++; x.cq+=c[4];});
+    g.forEach(x=>{x.m=LTK?x.cq:x.ml;}); return [...g.values()];};
+  const tot=agrega(()=>"t",()=>"t")[0]||{sp:0,imp:0,clk:0,lpv:0,l:0,m:0,ml:0,s:0,cp:0,cq:0};
   const org={l:LO.length,m:LO.reduce((a,l)=>a+l[4],0),s:LO.reduce((a,l)=>a+(l[7]||0),0)};
   const camps=agrega(r=>n(r[1]),l=>n(l[1])).sort((a,b)=>b.sp-a.sp);
   const nomeC=Object.fromEntries(Object.keys(M.status).map(c=>[n(c),c]));
@@ -873,8 +881,9 @@ function renderMaterial(){
   const crs=agrega(r=>n(r[3]),l=>n(l[3])).sort((a,b)=>b.sp-a.sp||b.m-a.m);
   const nomeA={}; M.rows.forEach(r=>nomeA[n(r[3])]=r[3]);
   const dias=agrega(r=>r[0],l=>l[0]).sort((a,b)=>b.k<a.k?-1:1);
-  const H=["Investimento","Impressões","CPM","CTR link","Cliques","Visitas","Connect","Leads","Conversão","Custo por lead","MQL","Qualificação","Custo MQL"];
-  const cel=x=>[brl(x.sp),int(x.imp),brl(div(x.sp*1000,x.imp),2),pct(div(x.clk,x.imp),2),int(x.clk),int(x.lpv),x.clk?pct(Math.min(div(x.lpv,x.clk),1),0):"—",int(x.l),x.lpv?pct(div(x.l,x.lpv),1):"—",x.l?brl(div(x.sp,x.l),2):"—",int(x.m),x.l?pct(div(x.m,x.l),1):"—",x.m?brl(div(x.sp,x.m),2):"—"];
+  const H=LTK?["Investimento","Impressões","CPM","CTR link","Cliques","Visitas","Connect","Leads no checkout","Initiate checkout","Compras","Conv. checkout","CPA","MQL (100k+)","Custo MQL"]
+    :["Investimento","Impressões","CPM","CTR link","Cliques","Visitas","Connect","Leads","Conversão","Custo por lead","MQL","Qualificação","Custo MQL"];
+  const cel=x=>LTK?[brl(x.sp),int(x.imp),brl(div(x.sp*1000,x.imp),2),pct(div(x.clk,x.imp),2),int(x.clk),int(x.lpv),x.clk?pct(Math.min(div(x.lpv,x.clk),1),0):"—",int(x.l),x.lpv?pct(div(x.l,x.lpv),1):"—",int(x.cp),x.l?pct(div(x.cp,x.l),0):"—",x.cp?brl(div(x.sp,x.cp)):"—",int(x.cq),x.cq?brl(div(x.sp,x.cq)):"—"]:[brl(x.sp),int(x.imp),brl(div(x.sp*1000,x.imp),2),pct(div(x.clk,x.imp),2),int(x.clk),int(x.lpv),x.clk?pct(Math.min(div(x.lpv,x.clk),1),0):"—",int(x.l),x.lpv?pct(div(x.l,x.lpv),1):"—",x.l?brl(div(x.sp,x.l),2):"—",int(x.m),x.l?pct(div(x.m,x.l),1):"—",x.m?brl(div(x.sp,x.m),2):"—"];
   const tabela=(titulo,nota,c0,linhas,rodape)=>sec(titulo,nota,el("div",{class:"tw scroll"},el("table",{},el("thead",{},el("tr",{},el("th",{text:c0}),...H.map(h=>el("th",{text:h})))),
     el("tbody",{},...linhas.map(([cab,x])=>el("tr",{},el("td",{style:"white-space:nowrap"},...cab),...cel(x).map((v,i)=>td(v,H[i]))))),
     rodape?el("tfoot",{},el("tr",{},td("Total"),...cel(tot).map((v,i)=>td(v,H[i])))):null)));
@@ -897,6 +906,14 @@ function renderMaterial(){
   const piores=crs.filter(x=>x.k&&x.sp>=50&&cmq(x)>MQLT).sort((a,b)=>cmq(b)-cmq(a)||b.sp-a.sp).slice(0,4);
   const chev=(itens,o)=>el("div",{class:"mt-chev"+(o?" o":""),style:`grid-template-columns:repeat(${itens.length},minmax(0,1fr))`},...itens.map(([a,b,c])=>el("div",{},el("span",{text:a}),el("b",{class:"num",text:b}),el("small",{text:c}))));
   const titulo=(num,txt)=>txt;
+  // funil do low ticket com as faixas do planejamento (verde, amarelo, vermelho)
+  const chevLT=()=>{const cpm=div(tot.sp*1000,tot.imp), ctr=div(tot.clk,tot.imp), con=Math.min(div(tot.lpv,tot.clk),1), ic=div(tot.l,tot.lpv), ck=div(tot.cp,tot.l), pg=div(tot.cp,tot.lpv), cpa=div(tot.sp,tot.cp), q=div(tot.cq,tot.cp), cm=div(tot.sp,tot.cq);
+    const it=[["CPM",brl(cpm,2),`meta até ${brl(PL.cpm&&PL.cpm[0])}`,fx(cpm,PL.cpm,true)],["CTR no link",pct(ctr,2),`meta ${pct(PL.ctr&&PL.ctr[0],1)}`,fx(ctr,PL.ctr)],
+      ["Connect rate",pct(con,0),`meta ${pct(PL.connect&&PL.connect[0],0)}`,fx(con,PL.connect)],["Initiate checkout",pct(ic,1),`${int(tot.l)} leads · meta ${pct(PL.ic&&PL.ic[0],0)}`,fx(ic,PL.ic)],
+      ["Conv. do checkout",tot.l?pct(ck,0):"—",`página ${pct(pg,1)} · meta ${pct(PL.checkout&&PL.checkout[0],0)}`,fx(ck,PL.checkout)],["Compras",int(tot.cp),`CPA ${tot.cp?brl(cpa):"—"} · meta ${brl(PL.cpa&&PL.cpa[0])}`,fx(cpa,PL.cpa,true)],
+      ["Comprador 100k+",tot.cp?pct(q,0):"—",`meta ${pct(PL.q&&PL.q[0],0)}`,fx(q,PL.q)],["MQL",int(tot.cq),`custo ${tot.cq?brl(cm):"—"} · meta ${brl(PL.cmql&&PL.cmql[0])}`,fx(cm,PL.cmql,true)]];
+    return el("div",{},el("div",{class:"mt-chev lt",style:`grid-template-columns:repeat(${it.length},minmax(0,1fr))`},...it.map(([a,b,c,tn])=>el("div",{},el("span",{text:a}),el("b",{class:"num "+tn,text:b}),el("small",{text:c})))),
+      el("p",{class:"note",style:"margin-top:4px",text:`Metas verdes do planejamento do low ticket (${PL.fonte||"planejamento"}): verde dentro da meta, amarelo pede revisão, vermelho pede pausa ou troca. Compras = aprovadas na Guru; MQL = comprador com faturamento acima de R$ 100 mil no formulário.`}));};
   const L=tot.l+org.l, MQ=tot.m+org.m, S=tot.s+org.s;
   // resumo do material
   const resumo=sec(M.nome,`${dBR(M.inicio)} até hoje, ${dBR(M.ate)}, às ${M.hora} (parcial) · ${tipo(M)} · não segue o ciclo nem o filtro de datas do painel`,
@@ -922,7 +939,7 @@ function renderMaterial(){
     el("div",{class:"mt-selbar"},tog,el("label",{class:"mt-sel"},el("span",{text:MCANAL==="t"?"Material · tráfego":"Material · orgânico"}),sel),
       el("p",{text:MCANAL==="t"?"Materiais com campanha paga: funil, campanhas e criativos de cada um.":"Materiais divulgados sem anúncio: leads, MQL e SQL por canal."})),
     temT?sec(`${M.nome} · tráfego pago`,`${dBR(M.inicio)} até hoje, ${dBR(M.ate)}, às ${M.hora} (parcial) · Meta (contas MV e Perpétuo RGV) · campanhas com [${M.tag}] no nome · leads pelas UTMs`,
-      chev([["Investimento",brl(tot.sp),`CPM ${brl(div(tot.sp*1000,tot.imp),2)}`],["CTR no link",pct(div(tot.clk,tot.imp),2),"das impressões"],
+      LTK?chevLT():chev([["Investimento",brl(tot.sp),`CPM ${brl(div(tot.sp*1000,tot.imp),2)}`],["CTR no link",pct(div(tot.clk,tot.imp),2),"das impressões"],
         ["Connect rate",pct(Math.min(div(tot.lpv,tot.clk),1),0),"dos cliques"],["Conversão da página",pct(div(tot.l,tot.lpv),1),"das visitas"],
         ["Leads",int(tot.l),`custo ${brl(div(tot.sp,tot.l),2)}`],["Qualificação",pct(div(tot.m,tot.l),1),"dos leads viram MQL"],["MQL",int(tot.m),`custo ${brl(div(tot.sp,tot.m),2)}`]])):
       null,

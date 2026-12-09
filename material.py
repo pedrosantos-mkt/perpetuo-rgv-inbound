@@ -125,6 +125,30 @@ def sql_por_email(emails):
     return out
 
 
+def guru(m, q_em, ini, fim):
+    """Compras aprovadas na Guru do produto do material (nome contém m['guru']): [dia, utm_campaign, utm_term, utm_content, 100k+].
+    O faturamento vem do formulário da página (mesmo e-mail); comprador 100k+ = MQL do low ticket."""
+    import requests
+    tk = os.environ.get('GURU_TOKEN') or (open(os.path.expanduser('~/.config/guru/token')).read().strip() if os.path.exists(os.path.expanduser('~/.config/guru/token')) else '')
+    if not tk: print('sem GURU_TOKEN: compras fora'); return None
+    H = {'Authorization': 'Bearer ' + tk.strip(), 'Accept': 'application/json',
+         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'}
+    out, cur = [], None
+    while True:
+        p = {'ordered_at_ini': ini, 'ordered_at_end': fim, **({'cursor': cur} if cur else {})}
+        j = requests.get('https://digitalmanager.guru/api/v2/transactions', headers=H, params=p, timeout=60).json()
+        for x in j.get('data', []):
+            if m['guru'].lower() not in (x.get('product') or {}).get('name', '').lower() or x.get('status') != 'approved': continue
+            tr = x.get('trackings') or {}; em = ((x.get('contact') or {}).get('email') or '').lower()
+            if 'teste' in em or em.endswith('@grupor1.com'): continue
+            d = dt.datetime.fromtimestamp((x.get('dates') or {}).get('ordered_at') or 0, TZ).date().isoformat()
+            out.append([d, tr.get('utm_campaign') or '', tr.get('utm_term') or '', tr.get('utm_content') or '', int(bool(q_em.get(em)))])
+        cur = j.get('next_cursor')
+        if not j.get('has_more_pages'): break
+    print('  Guru:', len(out), 'compras ·', sum(c[4] for c in out), 'compradores 100k+')
+    return out
+
+
 def coleta(m):
     tag, ini0, ate_ = m.get('tag'), m['inicio'], hoje().isoformat()
     rows, status, thumbs, links = meta(tag, ini0, ate_) if tag else ([], {}, {}, {})
@@ -146,13 +170,17 @@ def coleta(m):
         else: o, c = 'o', canal(v, pg)
         prim.setdefault(em, d)
         leads.append([d, v.get('utm_campaign', ''), v.get('utm_term', ''), v.get('utm_content', ''), int(mais(v.get('annualrevenue'))), o, c, em])
+    q_em = {}
+    for l in leads: q_em[l[7]] = max(q_em.get(l[7], 0), l[4])
+    compras = guru(m, q_em, ini0, ate_) if m.get('guru') else None
     sq = sql_por_email({l[7] for l in leads})
     for l in leads:   # SQL: o negócio chegou em Em Agendamento no dia do download ou depois; o e-mail não vai para a página
         e = l.pop(); l.append(int(bool(sq.get(e)) and sq[e] >= prim[e] and l[0] == prim[e]))
     print(m['nome'], '· tráfego R$', round(sum(r[4] for r in rows)), '·', sum(l[5] == 't' for l in leads), 'leads de tráfego ·',
           sum(l[5] == 'o' for l in leads), 'orgânicos ·', sum(l[4] for l in leads), 'MQL ·', sum(l[7] for l in leads), 'SQL ·', fora, 'de outras campanhas pagas')
     return {**{k: m[k] for k in ('id', 'nome', 'inicio')}, 'tag': tag, 'ate': ate_, 'hora': dt.datetime.now(TZ).strftime('%H:%M'),
-            'status': status, 'rows': rows, 'leads': leads, 'fora': fora, 'thumbs': thumbs, 'links': links}
+            'status': status, 'rows': rows, 'leads': leads, 'fora': fora, 'thumbs': thumbs,
+            **({'compras': compras, 'plano': m.get('plano')} if compras is not None else {}), 'links': links}
 
 
 arq = os.path.join(AQUI, 'material.json')

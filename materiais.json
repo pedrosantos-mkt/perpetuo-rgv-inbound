@@ -24,7 +24,7 @@
   },
   {
    "id": "low-ticket",
-   "nome": "Low Ticket",
+   "nome": "Low Ticket: Live Xeque Mate",
    "pagina": [
     "xeque-mate-tributario"
    ],
@@ -32,7 +32,47 @@
     "3f81c13a-2767-4fc0-8b2d-e0dfe5efb096"
    ],
    "tag": "XMAULA",
-   "inicio": "2026-12-07"
+   "inicio": "2026-12-07",
+   "guru": "Xeque-mate Tributário",
+   "plano": {
+    "fonte": "planejamento-low-ticket-mql.vercel.app",
+    "cpm": [
+     45,
+     52
+    ],
+    "ctr": [
+     0.009,
+     0.007
+    ],
+    "connect": [
+     0.75,
+     0.65
+    ],
+    "ic": [
+     0.12,
+     0.09
+    ],
+    "checkout": [
+     0.5,
+     0.4
+    ],
+    "pagina": [
+     0.06,
+     0.045
+    ],
+    "cpa": [
+     111,
+     140
+    ],
+    "q": [
+     0.58,
+     0.45
+    ],
+    "cmql": [
+     192,
+     250
+    ]
+   }
   }
  ]
 }
