@@ -21,6 +21,18 @@
    ],
    "tag": null,
    "inicio": "2026-12-01"
+  },
+  {
+   "id": "low-ticket",
+   "nome": "Low Ticket",
+   "pagina": [
+    "xeque-mate-tributario"
+   ],
+   "forms": [
+    "3f81c13a-2767-4fc0-8b2d-e0dfe5efb096"
+   ],
+   "tag": "XMAULA",
+   "inicio": "2026-12-07"
   }
  ]
 }
