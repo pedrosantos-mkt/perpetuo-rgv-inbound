@@ -1238,6 +1238,104 @@
     "morto": 0.0,
     "volta": 0.0
    }
+  },
+  "2026-12-09": {
+   "ricardonunes.metodorgv.com.br/stories-formulario": {
+    "sess": 84,
+    "rol": 8288.33,
+    "ativo": 3636.0,
+    "raiva": 0.0,
+    "morto": 5.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/caixa-forte-empresa-forte": {
+    "sess": 7,
+    "rol": 284.97,
+    "ativo": 672.0,
+    "raiva": 0.0,
+    "morto": 1.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-aula": {
+    "sess": 45,
+    "rol": 1827.73,
+    "ativo": 1937.0,
+    "raiva": 0.0,
+    "morto": 3.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada-v2": {
+    "sess": 90,
+    "rol": 4934.41,
+    "ativo": 2749.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario": {
+    "sess": 217,
+    "rol": 14322.81,
+    "ativo": 4017.0,
+    "raiva": 0.0,
+    "morto": 8.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria": {
+    "sess": 112,
+    "rol": 2301.09,
+    "ativo": 4774.0,
+    "raiva": 1.0,
+    "morto": 11.0,
+    "volta": 12.0
+   },
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria-obrigado": {
+    "sess": 85,
+    "rol": 7751.7,
+    "ativo": 3615.0,
+    "raiva": 0.0,
+    "morto": 13.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-video": {
+    "sess": 3,
+    "rol": 240.33,
+    "ativo": 699.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 1.0
+   },
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario-v2": {
+    "sess": 16,
+    "rol": 713.08,
+    "ativo": 395.0,
+    "raiva": 0.0,
+    "morto": 1.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada": {
+    "sess": 2,
+    "rol": 27.34,
+    "ativo": 38.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/caixaforte1": {
+    "sess": 1,
+    "rol": 24.0,
+    "ativo": 2.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/novo-jogo": {
+    "sess": 6,
+    "rol": 360.0,
+    "ativo": 654.0,
+    "raiva": 0.0,
+    "morto": 2.0,
+    "volta": 0.0
+   }
   }
  }
 }
