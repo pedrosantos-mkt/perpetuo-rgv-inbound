@@ -12,14 +12,14 @@
   },
   {
    "id": "manual-reforma-tributaria",
-   "nome": "Manual da Reforma Tributária",
+   "nome": "Manual do Tributário",
    "contem": [
     "manual-reforma-tributaria"
    ],
    "forms": [
     "989242db-5e6a-49cf-a0bd-354ad6d4c782"
    ],
-   "tag": null,
+   "tag": "MANUALTRIB",
    "inicio": "2026-12-01"
   },
   {
