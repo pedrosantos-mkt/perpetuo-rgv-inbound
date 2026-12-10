@@ -35,22 +35,22 @@
    "inicio": "2026-12-07",
    "guru": "Xeque-mate Tributário",
    "plano": {
-    "fonte": "planejamento-low-ticket-mql.vercel.app",
+    "fonte": "mídia, página e CPL de planejamento-iscas-gratuitas.vercel.app; checkout, CPA, comprador 100k+ e custo por MQL de planejamento-low-ticket-mql.vercel.app",
     "cpm": [
-     45,
-     52
+     38,
+     42
     ],
     "ctr": [
-     0.009,
-     0.007
+     0.011,
+     0.009
     ],
     "connect": [
      0.75,
-     0.65
+     0.7
     ],
     "ic": [
-     0.12,
-     0.09
+     0.15,
+     0.12
     ],
     "checkout": [
      0.5,
@@ -71,6 +71,14 @@
     "cmql": [
      192,
      250
+    ],
+    "cpv": [
+     4.61,
+     5.5
+    ],
+    "cpl": [
+     30.71,
+     36
     ]
    }
   }
