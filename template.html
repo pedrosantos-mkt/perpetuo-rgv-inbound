@@ -970,13 +970,21 @@ function renderMaterial(){
   const titulo=(num,txt)=>txt;
   // funil do low ticket com as faixas do planejamento (verde, amarelo, vermelho)
   const chevLT=()=>{const cpm=div(tot.sp*1000,tot.imp), ctr=div(tot.clk,tot.imp), con=Math.min(div(tot.lpv,tot.clk),1), ic=div(tot.l,tot.lpv), ck=div(tot.cp,tot.l), pg=div(tot.cp,tot.lpv), cpa=div(tot.sp,tot.cp), q=div(tot.cq,tot.cp), cm=div(tot.sp,tot.cq);
-    const cpv=div(tot.sp,tot.lpv), cpl=div(tot.sp,tot.l);
-    const it=[["CPM",brl(cpm,2),`meta até ${brl(PL.cpm&&PL.cpm[0])}`,fx(cpm,PL.cpm,true)],["CTR no link",pct(ctr,2),`meta ${pct(PL.ctr&&PL.ctr[0],1)}`,fx(ctr,PL.ctr)],
-      ["Connect rate",pct(con,0),`meta ${pct(PL.connect&&PL.connect[0],0)}`,fx(con,PL.connect)],["Custo por visita",tot.lpv?brl(cpv,2):"—",`${int(tot.lpv)} visitas · meta até ${brl(PL.cpv&&PL.cpv[0],2)}`,fx(cpv,PL.cpv,true)],
-      ["Initiate checkout",pct(ic,1),`das visitas · meta ${pct(PL.ic&&PL.ic[0],0)}`,fx(ic,PL.ic)],["Leads no checkout",int(tot.l),`CPL ${tot.l?brl(cpl,2):"—"} · meta até ${brl(PL.cpl&&PL.cpl[0],2)}`,fx(cpl,PL.cpl,true)],
-      ["Conv. do checkout",tot.l?pct(ck,0):"—",`página ${pct(pg,1)} · meta ${pct(PL.checkout&&PL.checkout[0],0)}`,fx(ck,PL.checkout)],["Compras",int(tot.cp),`CPA ${tot.cp?brl(cpa):"—"} · meta até ${brl(PL.cpa&&PL.cpa[0])}`,fx(cpa,PL.cpa,true)],
-      ["Comprador 100k+",tot.cp?pct(q,0):"—",`meta ${pct(PL.q&&PL.q[0],0)}`,fx(q,PL.q)],["MQL",int(tot.cq),`custo ${tot.cq?brl(cm):"—"} · meta até ${brl(PL.cmql&&PL.cmql[0])}`,fx(cm,PL.cmql,true)]];
-    return el("div",{},el("div",{class:"mt-chev lt",style:"grid-template-columns:repeat(5,minmax(0,1fr))"},...it.map(([a,b,c,tn])=>el("div",{},el("span",{text:a}),el("b",{class:"num "+tn,text:b}),el("small",{text:c})))),
+    const cpv=div(tot.sp,tot.lpv), cpl=div(tot.sp,tot.l), cpc=div(tot.sp,tot.clk), P=(k,i)=>PL[k]?PL[k][i||0]:null;
+    // mesma estrutura do funil da Máquina de Vendas: caixas com o volume e, entre elas, a taxa com a meta
+    const f=el("div",{class:"funnel"},
+      stage("Impressões",kfmt(tot.imp),"CPM "+brl(cpm,2),false,"meta "+brl(P("cpm")),fx(cpm,PL.cpm,true)),
+      rate(pct(ctr,2),"CTR link","meta "+pct(P("ctr"),1),fx(ctr,PL.ctr)),
+      stage("Cliques no link",int(tot.clk),"CPC "+(tot.clk?brl(cpc,2):"—")),
+      rate(pct(con,0),"Connect","meta "+pct(P("connect"),0),fx(con,PL.connect)),
+      stage("Visitas LP",int(tot.lpv),"custo/visita "+(tot.lpv?brl(cpv,2):"—"),false,"meta "+brl(P("cpv"),2),fx(cpv,PL.cpv,true)),
+      rate(pct(ic,1),"Visita → checkout","meta "+pct(P("ic"),0),fx(ic,PL.ic)),
+      stage("Checkouts",int(tot.l),"custo/checkout "+(tot.l?brl(cpl,2):"—"),false,"meta "+brl(P("cpl"),2),fx(cpl,PL.cpl,true)),
+      rate(tot.l?pct(ck,0):"—","Conversão","meta "+pct(P("checkout"),0),fx(ck,PL.checkout)),
+      stage("Compras",int(tot.cp),"CPA "+(tot.cp?brl(cpa):"—"),true,"meta CPA "+brl(P("cpa")),fx(cpa,PL.cpa,true)),
+      rate(tot.cp?pct(q,0):"—","Qualificação","meta "+pct(P("q"),0),fx(q,PL.q)),
+      stage("Qualificados (MQL)",int(tot.cq),"custo "+(tot.cq?brl(cm):"—"),true,"meta custo "+brl(P("cmql")),fx(cm,PL.cmql,true)));
+    return el("div",{},f,
       el("p",{class:"note",style:"margin-top:4px",text:`Metas verdes (${PL.fonte||"planejamento"}): verde dentro da meta, amarelo pede revisão, vermelho pede pausa ou troca. Compras = aprovadas na Guru; MQL = comprador com faturamento acima de R$ 100 mil no formulário.`}));};
   const L=tot.l+org.l, MQ=tot.m+org.m, S=tot.s+org.s;
   // resumo do material
