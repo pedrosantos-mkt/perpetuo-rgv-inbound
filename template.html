@@ -900,6 +900,17 @@ function renderMaterial(){
       m("Investimento",brl(x.sp)),m("CTR link",pct(div(x.clk,x.imp),2)),m("Visitas",int(x.lpv)),m("Leads",int(x.l)),m("MQL",int(x.m)),m("Qualificação",x.l?pct(div(x.m,x.l),0):"—"),
       m("Custo por lead",x.l?brl(div(x.sp,x.l),2):"sem lead"),m("Custo MQL",x.m?brl(div(x.sp,x.m),2):"sem MQL"),m("Conversão",x.lpv?pct(div(x.l,x.lpv),1):"—"))));
     return card;};
+  // páginas do material: gasto pelo destino de cada anúncio, leads pela página do formulário
+  const PAD=M.pag_ad||{}, pgDe=x=>x.length>8?(x[8]||""):(PAD[x[3]]||"");
+  const cartaoPg=(nome,linhas)=>{const url="https://"+nome, th=el("div",{class:"thumb",text:"PÁGINA"});
+    const img=el("img",{src:"https://s.wordpress.com/mshots/v1/"+encodeURIComponent(url)+"?w=640&h=400",alt:"",loading:"lazy",referrerpolicy:"no-referrer"}); img.addEventListener("error",()=>img.remove()); th.append(img);
+    const nmEl=el("div",{class:"nm"},el("span",{text:nome})), a=el("a",{class:"ver",href:url,target:"_blank",rel:"noopener",title:"Abrir a página","aria-label":"Abrir a página "+nome}); a.innerHTML=OLHO; nmEl.append(a);
+    return el("article",{class:"cri pg",style:"cursor:default"},el("a",{href:url,target:"_blank",rel:"noopener",style:"display:block",title:"Abrir a página"},th),el("div",{class:"bd"},nmEl,el("dl",{},...linhas.map(([a,b])=>m(a,b)))));};
+  const pgsT=temT?agrega(r=>PAD[r[3]]||"",pgDe).filter(x=>x.k&&(x.sp>0||x.l)).sort((a,b)=>b.sp-a.sp||b.l-a.l):[];
+  const cardsPgT=pgsT.map(x=>cartaoPg(x.k,LTK?[["Investimento",brl(x.sp)],["Visitas",int(x.lpv)],["Connect",x.clk?pct(Math.min(div(x.lpv,x.clk),1),0):"—"],["Custo por visita",x.lpv?brl(div(x.sp,x.lpv),2):"—"],["Leads no checkout",int(x.l)],["Initiate checkout",x.lpv?pct(div(x.l,x.lpv),1):"—"],["Compras",int(x.cp)],["Conv. da página",x.lpv?pct(div(x.cp,x.lpv),1):"—"],["CPA",x.cp?brl(div(x.sp,x.cp)):"—"],["MQL (100k+)",int(x.cq)],["Custo MQL",x.cq?brl(div(x.sp,x.cq)):"—"]]
+    :[["Investimento",brl(x.sp)],["Visitas",int(x.lpv)],["Connect",x.clk?pct(Math.min(div(x.lpv,x.clk),1),0):"—"],["Custo por visita",x.lpv?brl(div(x.sp,x.lpv),2):"—"],["Leads",int(x.l)],["Conversão",x.lpv?pct(div(x.l,x.lpv),1):"—"],["Custo por lead",x.l?brl(div(x.sp,x.l),2):"—"],["MQL",int(x.m)],["Qualificação",x.l?pct(div(x.m,x.l),0):"—"],["Custo MQL",x.m?brl(div(x.sp,x.m),2):"—"],["SQL",int(x.s)]]));
+  const pgsO=[...LO.reduce((g,l)=>{const k=l[8]||"", x=g.get(k)||{k,l:0,m:0,s:0}; x.l++; x.m+=l[4]; x.s+=l[7]||0; g.set(k,x); return g;},new Map()).values()].filter(x=>x.k).sort((a,b)=>b.l-a.l);
+  const cardsPgO=pgsO.map(x=>cartaoPg(x.k,[["Leads",int(x.l)],["MQL",int(x.m)],["Qualificação",x.l?pct(div(x.m,x.l),0):"—"],["SQL",int(x.s)]]));
   const cmq=x=>x.m?x.sp/x.m:Infinity, MQLT=div(tot.sp,tot.m);
   // do melhor para o pior custo por MQL; quem gastou sem MQL fica no fim (pelo gasto)
   const cards=crs.filter(x=>x.k&&(x.sp>0||x.l)).sort((a,b)=>cmq(a)-cmq(b)||b.sp-a.sp).map((x,i)=>cartao(x,i,true));
@@ -947,9 +958,11 @@ function renderMaterial(){
       null,
     temT?tabela("Campanhas","ordenadas por investimento","Campanha",camps.map(x=>[[stt(x.k),curto(nomeC[x.k]||x.k||"Sem campanha na UTM")],x]),true):null,
     temT?tabela("Conjuntos","público de cada campanha, pela UTM term","Conjunto",conjs.map(x=>{const [c,j]=nomeJ[x.k]||[x.k.split("|")[0],x.k.split("|")[1]]; return [[el("span",{class:"st off",text:curto(nomeC[n(c)]||c).toUpperCase()}),j||"Sem conjunto na UTM"],x];}),false):null,
+    temT&&cardsPgT.length?sec("Páginas","página de destino dos anúncios do material · gasto pelo destino de cada anúncio, leads pela página do formulário · clique para abrir",el("div",{class:"cri-grid"},...cardsPgT)):null,
     temT?sec("Criativos · do melhor para o pior",el("div",{class:"mt-leg"},el("span",{},el("i",{class:"bom"}),`abaixo da média (${brl(MQLT,2)} por MQL)`),el("span",{},el("i",{class:"medio"}),"na média (±10%)"),el("span",{},el("i",{class:"ruim"}),"acima da média ou sem MQL"),el("span",{text:"· clique na imagem para ver no Instagram"})),el("div",{class:"cri-grid"},...cards)):null,
     temT?tabela("Dia a dia","mais recente primeiro","Dia",dias.map(x=>[[dBR(x.k)+(x.k===M.ate?" · hoje (parcial)":"")],x]),true):null,
     blocoO,
+    temO&&cardsPgO.length?sec("Páginas","páginas em que os leads orgânicos preencheram o formulário · clique para abrir",el("div",{class:"cri-grid"},...cardsPgO)):null,
     el("p",{class:"note",text:`Lead = envio do formulário PERPÉTUO RGV na página do material, 1 por e-mail por dia, sem testes e sem @grupor1.com. Tráfego = lead da campanha do material (UTM com [${M.tag||"—"}]), ligado ao conjunto e ao criativo pelas UTMs; orgânico = lead sem mídia paga, com o canal pela UTM. MQL = faturamento acima de R$ 100 mil/mês no formulário; SQL = a pessoa tem negócio que chegou em Em Agendamento (ou depois) a partir do dia em que baixou o material. Qualificação = MQL ÷ leads; conversão = leads ÷ visitas; connect = visitas ÷ cliques.${M.fora?` A página teve mais ${int(M.fora)} leads de outras campanhas pagas, fora desta aba.`:""}`})].filter(Boolean));
 }
 

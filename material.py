@@ -62,10 +62,10 @@ def meta(tag, desde, ate_):
             for c in meta_all(f'{act}/campaigns', {'fields': 'name,effective_status', 'filtering': filtro, 'limit': 200}):
                 status[c['name']] = c['effective_status']
     # imagem do criativo em resolução cheia (a do feed, pelo hash em /adimages) e link do post no Instagram
-    thumbs, links = {}, {}
+    thumbs, links, paginas = {}, {}, {}
     for act in CONTAS:
         try:
-            lista = meta_all(f'{act}/ads', {'fields': 'id,name,creative{image_url,thumbnail_url,instagram_permalink_url,asset_feed_spec{images}}',
+            lista = meta_all(f'{act}/ads', {'fields': 'id,name,creative{image_url,thumbnail_url,instagram_permalink_url,asset_feed_spec{images,link_urls},object_story_spec{link_data{link},video_data{call_to_action{value{link}}}}}',
                                             'filtering': filtro, 'limit': 100})
             lista = [x for x in lista if x['id'] in ads]
             hashes = {}
@@ -76,6 +76,10 @@ def meta(tag, desde, ate_):
                 if feed and feed[0].get('hash'): hashes[x['name']] = feed[0]['hash']
                 elif c.get('image_url'): thumbs.setdefault(x['name'], c['image_url'])
                 if c.get('instagram_permalink_url'): links.setdefault(x['name'], c['instagram_permalink_url'])
+                oss = c.get('object_story_spec') or {}
+                dest = ((c.get('asset_feed_spec') or {}).get('link_urls') or [{}])[0].get('website_url') or (oss.get('link_data') or {}).get('link') \
+                    or (((oss.get('video_data') or {}).get('call_to_action') or {}).get('value') or {}).get('link')
+                if dest: paginas.setdefault(x['name'], norm_page(dest))
                 if c.get('thumbnail_url'): thumbs.setdefault('~' + x['name'], c['thumbnail_url'])
             hs = sorted(set(hashes.values()))
             url = {}
@@ -87,7 +91,7 @@ def meta(tag, desde, ate_):
         except Exception as e: print('imagens dos criativos:', str(e)[:120])
     for k in [k for k in thumbs if k.startswith('~')]:   # sem imagem cheia, fica a miniatura
         v = thumbs.pop(k); thumbs.setdefault(k[1:], v)
-    return rows, status, thumbs, links
+    return rows, status, thumbs, links, paginas
 
 
 def envios(t0, fid=FORM):
@@ -151,7 +155,7 @@ def guru(m, q_em, ini, fim):
 
 def coleta(m):
     tag, ini0, ate_ = m.get('tag'), m['inicio'], hoje().isoformat()
-    rows, status, thumbs, links = meta(tag, ini0, ate_) if tag else ([], {}, {}, {})
+    rows, status, thumbs, links, pag_ad = meta(tag, ini0, ate_) if tag else ([], {}, {}, {}, {})
     t0 = int(dt.datetime.fromisoformat(ini0).replace(tzinfo=TZ).timestamp() * 1000)
     vistos, leads, fora, prim = set(), [], 0, {}
     subs = [s for f in m.get('forms', [FORM]) for s in envios(t0, f)]
@@ -169,17 +173,17 @@ def coleta(m):
         elif pago(v): fora += 1; continue
         else: o, c = 'o', canal(v, pg)
         prim.setdefault(em, d)
-        leads.append([d, v.get('utm_campaign', ''), v.get('utm_term', ''), v.get('utm_content', ''), int(mais(v.get('annualrevenue'))), o, c, em])
+        leads.append([d, v.get('utm_campaign', ''), v.get('utm_term', ''), v.get('utm_content', ''), int(mais(v.get('annualrevenue'))), o, c, em, norm_page(pg)])
     q_em = {}
     for l in leads: q_em[l[7]] = max(q_em.get(l[7], 0), l[4])
     compras = guru(m, q_em, ini0, ate_) if m.get('guru') else None
     sq = sql_por_email({l[7] for l in leads})
     for l in leads:   # SQL: o negócio chegou em Em Agendamento no dia do download ou depois; o e-mail não vai para a página
-        e = l.pop(); l.append(int(bool(sq.get(e)) and sq[e] >= prim[e] and l[0] == prim[e]))
+        pgv = l.pop(); e = l.pop(); l.append(int(bool(sq.get(e)) and sq[e] >= prim[e] and l[0] == prim[e])); l.append(pgv)   # [.., canal, sql, página]
     print(m['nome'], '· tráfego R$', round(sum(r[4] for r in rows)), '·', sum(l[5] == 't' for l in leads), 'leads de tráfego ·',
           sum(l[5] == 'o' for l in leads), 'orgânicos ·', sum(l[4] for l in leads), 'MQL ·', sum(l[7] for l in leads), 'SQL ·', fora, 'de outras campanhas pagas')
     return {**{k: m[k] for k in ('id', 'nome', 'inicio')}, 'tag': tag, 'ate': ate_, 'hora': dt.datetime.now(TZ).strftime('%H:%M'),
-            'status': status, 'rows': rows, 'leads': leads, 'fora': fora, 'thumbs': thumbs,
+            'status': status, 'rows': rows, 'leads': leads, 'fora': fora, 'thumbs': thumbs, 'pag_ad': pag_ad,
             **({'compras': compras, 'plano': m.get('plano')} if compras is not None else {}), 'links': links}
 
 
