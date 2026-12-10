@@ -377,7 +377,7 @@ footer p{margin:0 0 8px}
     </div>
     <div class="stamp"><label class="sel-ciclo" id="sel-wrap" hidden><span>Ciclo</span><select id="ciclo"></select></label><span class="sel-ciclo per" id="per-wrap" hidden><span>De</span><input type="date" id="per-de" aria-label="Data inicial"><span>até</span><input type="date" id="per-ate" aria-label="Data final"><button type="button" class="per-x" id="per-limpa" hidden>Ciclo inteiro</button></span><button class="tema" id="tema" type="button" aria-pressed="false"><span class="tema-ico" aria-hidden="true"></span><span id="tema-txt">Tema claro</span></button><span id="stamp"></span><button class="refresh" id="refresh" type="button" hidden>Atualizar agora</button><span class="refresh-msg" id="refresh-msg" aria-live="polite"></span></div>
   </header>
-  <nav class="menu" id="menu" role="tablist" aria-label="Painéis"><button type="button" role="tab" data-v="funil" aria-selected="true">Funil</button><button type="button" role="tab" data-v="criativos" aria-selected="false">Criativos</button><button type="button" role="tab" data-v="paginas" aria-selected="false">Páginas</button><button type="button" role="tab" data-v="metas" aria-selected="false">Metas</button><button type="button" role="tab" data-v="frentes" aria-selected="false">MQL diários frentes</button><button type="button" role="tab" data-v="material" aria-selected="false">Material Rico</button></nav>
+  <nav class="menu" id="menu" role="tablist" aria-label="Painéis"><button type="button" role="tab" data-v="funil" aria-selected="true">Funil</button><button type="button" role="tab" data-v="criativos" aria-selected="false">Criativos</button><button type="button" role="tab" data-v="paginas" aria-selected="false">Páginas</button><button type="button" role="tab" data-v="metas" aria-selected="false">Metas</button><button type="button" role="tab" data-v="frentes" aria-selected="false">MQL diários frentes</button><button type="button" role="tab" data-v="material" aria-selected="false">Material Rico</button><button type="button" role="tab" data-v="distribuicao" aria-selected="false">Distribuição</button></nav>
   <section class="sum" id="sum"></section>
   <section class="detail" id="detail" aria-live="polite"></section>
   <section class="detail" id="cri" hidden></section>
@@ -385,13 +385,14 @@ footer p{margin:0 0 8px}
   <section class="detail" id="metas" hidden></section>
   <section class="detail" id="frentes" hidden></section>
   <section class="detail" id="material" hidden></section>
+  <section class="detail" id="distribuicao" hidden></section>
   <dialog class="det" id="det" aria-label="Detalhe do criativo"></dialog>
   <footer id="foot"></footer>
 </div>
 
 <script>
 let DATA = __DATA__;
-const DATA0 = DATA, HIST = DATA.historico||[], LISTA = __LISTA__, METAS = __METAS__, ETAPAS = __ETAPAS__, MAT = __MATERIAL__;
+const DATA0 = DATA, HIST = DATA.historico||[], LISTA = __LISTA__, METAS = __METAS__, ETAPAS = __ETAPAS__, MAT = __MATERIAL__, DIST = __DISTRIB__;
 // gasto do Meta por etapa (topo, meio, fundo) nos dias do período mostrado
 const etapasDe = () => { const E=ETAPAS[C.nome]; if(!E||!D.length) return null; const a=D[0][0], b=D[D.length-1][0], s=[0,0,0]; for(const [d,v] of Object.entries(E)) if(d>=a&&d<=b) v.forEach((x,i)=>s[i]+=x); return s; };
 const FRENTES = [["Tráfego pago",[["Meta · página","anúncio [FF] do Meta com UTM paga, formulário da página"],["Meta · Lead Ads","formulário nativo do Meta (Lead Ads)"],["Google Ads","utm_source google/youtube pago ou campanha [SEARCH]/[YT]"]]],
@@ -847,6 +848,56 @@ function tabelaCamps(){
 }
 
 // aba Material: campanhas [RAIOXTRIB] (material rico Raio X Tributário), fora do ciclo e do filtro de datas do painel
+// aba Distribuição: conteúdos de topo e meio de funil (conta Perpétuo RGV) no ciclo atual
+const DSEL={e:"todos",st:"on",ord:"sp"};
+function renderDistribuicao(){
+  const box=document.getElementById("distribuicao");
+  if(!DIST||!DIST.ads||!DIST.ads.length){ box.replaceChildren(el("p",{class:"note",text:"Sem conteúdos de distribuição no ciclo."})); return; }
+  const NE={TF:"Topo de funil",MF:"Meio de funil"}, on=a=>a.st==="ACTIVE";
+  const L=DIST.ads.filter(a=>(DSEL.e==="todos"||a.e===DSEL.e)&&(DSEL.st==="todos"||on(a)));
+  const z=()=>({n:0,sp:0,imp:0,alc:0,clk:0,eng:0,vv:0,thru:0,p25:0,p75:0,reac:0,com:0,salv:0,comp:0,msg:0});
+  const soma=l=>l.reduce((s,a)=>{s.n++; for(const k in s) if(k!=="n") s[k]+=a[k]||0; return s;},z());
+  const T=soma(L);
+  const grupo=(rot,opts,chave)=>el("div",{class:"mt-tog",role:"tablist","aria-label":rot},...opts.map(([k,l])=>{const b=el("button",{type:"button",role:"tab","aria-selected":String(DSEL[chave]===k),text:l}); b.addEventListener("click",()=>{DSEL[chave]=k; renderDistribuicao();}); return b;}));
+  const cnt=f=>DIST.ads.filter(a=>(DSEL.st==="todos"||on(a))&&f(a)).length;
+  const ORD={sp:["Maior investimento",(a,b)=>b.sp-a.sp],cthru:["Menor custo por ThruPlay",(a,b)=>(a.thru?a.sp/a.thru:1e9)-(b.thru?b.sp/b.thru:1e9)],hook:["Maior hook rate",(a,b)=>div(b.vv,b.imp)-div(a.vv,a.imp)],
+    cpm:["Menor CPM",(a,b)=>div(a.sp,a.imp)-div(b.sp,b.imp)],eng:["Mais engajamento",(a,b)=>b.eng-a.eng],cpc:["Menor custo por clique",(a,b)=>(a.clk?a.sp/a.clk:1e9)-(b.clk?b.sp/b.clk:1e9)]};
+  const ord=el("select",{"aria-label":"Ordenar conteúdos"},...Object.entries(ORD).map(([v,[l]])=>{const o=el("option",{value:v,text:l}); if(v===DSEL.ord) o.selected=true; return o;}));
+  ord.addEventListener("change",()=>{DSEL.ord=ord.value; renderDistribuicao();});
+  const m=(a,b)=>el("div",{},el("dt",{text:a}),el("dd",{text:b}));
+  const stTxt=a=>on(a)?"RODANDO":a.st==="DISAPPROVED"?"REPROVADO":a.st?"PAUSADO":"SEM STATUS";
+  const cards=[...L].sort(ORD[DSEL.ord][1]).map((a,i)=>{const th=el("div",{class:"thumb",text:"CONTEÚDO"});
+    if(a.img){const img=el("img",{src:a.img,alt:"",loading:"lazy",referrerpolicy:"no-referrer"}); img.addEventListener("error",()=>img.remove()); th.append(img);}
+    th.append(el("span",{class:"rk",text:"#"+(i+1)}),el("span",{class:"mt-flag "+(on(a)?"bom":"ruim"),text:`${a.e==="TF"?"TOPO":"MEIO"} · ${stTxt(a)}`}));
+    const nm=el("div",{class:"nm"},el("span",{},a.nome,el("small",{style:"display:block;color:var(--faint);font-weight:500;margin-top:3px",text:a.conj})));
+    if(a.ig){const l=el("a",{class:"ver",href:a.ig,target:"_blank",rel:"noopener",title:"Ver no Instagram","aria-label":"Ver o conteúdo no Instagram"}); l.innerHTML=OLHO; nm.append(l);}
+    return el("article",{class:"cri pg",style:"cursor:default"},a.ig?el("a",{href:a.ig,target:"_blank",rel:"noopener",style:"display:block",title:"Ver no Instagram"},th):th,el("div",{class:"bd"},nm,el("dl",{},
+      m("Investimento",brl(a.sp)),m("Impressões",kfmt(a.imp)),m("CPM",brl(div(a.sp*1000,a.imp),2)),
+      m("Alcance",kfmt(a.alc)),m("Frequência",dec(div(a.imp,a.alc),1)),m("Hook rate",a.vv?pct(div(a.vv,a.imp),0):"—"),
+      m("ThruPlays",kfmt(a.thru)),m("Custo ThruPlay",a.thru?brl(div(a.sp,a.thru),3):"—"),m("Retenção 75%",a.vv?pct(div(a.p75,a.vv),0):"—"),
+      m("Engajamento",kfmt(a.eng)),m("Cliques",int(a.clk)),m("Custo por clique",a.clk?brl(div(a.sp,a.clk),2):"—"),
+      m("Reações",int(a.reac)),m("Comentários",int(a.com)),m("Salvos + compart.",int(a.salv+a.comp)))));});
+  const porCamp=[...L.reduce((g,a)=>{const x=g.get(a.camp)||{camp:a.camp,e:a.e,l:[]}; x.l.push(a); g.set(a.camp,x); return g;},new Map()).values()].map(x=>({...x,s:soma(x.l)})).sort((a,b)=>b.s.sp-a.s.sp);
+  const H=["Conteúdos","Investimento","Impressões","CPM","Alcance","Hook rate","ThruPlays","Custo ThruPlay","Engajamento","Cliques","Custo por clique"];
+  const cel=s=>[int(s.n),brl(s.sp),kfmt(s.imp),brl(div(s.sp*1000,s.imp),2),kfmt(s.alc),s.vv?pct(div(s.vv,s.imp),0):"—",kfmt(s.thru),s.thru?brl(div(s.sp,s.thru),3):"—",kfmt(s.eng),int(s.clk),s.clk?brl(div(s.sp,s.clk),2):"—"];
+  box.replaceChildren(
+    el("div",{class:"mt-selbar"},grupo("Etapa",[["todos",`Todos · ${cnt(()=>true)}`],["TF",`Topo · ${cnt(a=>a.e==="TF")}`],["MF",`Meio · ${cnt(a=>a.e==="MF")}`]],"e"),
+      grupo("Status",[["on","Rodando agora"],["todos","Todos do ciclo"]],"st"),ord),
+    sec("Distribuição de conteúdo",`${DIST.ciclo} · ${dBR(DIST.ini)} até hoje, ${dBR(DIST.ate)}, às ${DIST.hora} (parcial) · conteúdos de topo e meio de funil da conta Perpétuo RGV · não segue o filtro de datas`,
+      el("div",{class:"kpis",style:"grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:6px"},
+        kpi("Investimento",brl(T.sp),`${int(T.n)} conteúdo${T.n===1?"":"s"}`,true),
+        kpi("Impressões",kfmt(T.imp),`CPM ${brl(div(T.sp*1000,T.imp),2)}`),
+        kpi("Alcance somado",kfmt(T.alc),"soma dos conteúdos, com repetição"),
+        kpi("ThruPlays",kfmt(T.thru),`${brl(div(T.sp,T.thru),3)} cada · hook ${pct(div(T.vv,T.imp),0)}`),
+        kpi("Engajamento",kfmt(T.eng),`${int(T.reac)} reações · ${int(T.com)} comentários`),
+        kpi("Cliques no link",int(T.clk),`${brl(div(T.sp,T.clk),2)} por clique`))),
+    sec("Campanhas","ordenadas por investimento",el("div",{class:"tw scroll"},el("table",{},el("thead",{},el("tr",{},el("th",{text:"Campanha"}),...H.map(h=>el("th",{text:h})))),
+      el("tbody",{},...porCamp.map(x=>el("tr",{},el("td",{},el("span",{class:"st off",text:x.e==="TF"?"TOPO":"MEIO"}),x.camp),...cel(x.s).map((v,i)=>td(v,H[i]))))),
+      el("tfoot",{},el("tr",{},td("Total"),...cel(T).map((v,i)=>td(v,H[i]))))))),
+    sec("Conteúdos",`${int(L.length)} conteúdo${L.length===1?"":"s"} · clique na imagem para ver o post no Instagram`,L.length?el("div",{class:"cri-grid"},...cards):el("p",{class:"note",text:"Nenhum conteúdo neste filtro."})),
+    el("p",{class:"note",text:"Etapa pelo nome da campanha: meio = [MF] ou AQUECIMENTO; topo = [TF], ATRAÇÃO ou post impulsionado do Instagram. Ficam fora as campanhas [FF] e as de outros projetos e eventos ([C2G], [MDV], CNE, cadastro, venda, live). Hook rate = reproduções de 3 s ÷ impressões; ThruPlay = vídeo visto até o fim ou por 15 s; retenção 75% = quem chegou a 75% do vídeo ÷ reproduções de 3 s; engajamento = reações, comentários, salvamentos, compartilhamentos e reproduções. Rodando agora = anúncio ativo; os números são do ciclo inteiro."}));
+}
+
 let MSEL={t:null,o:null}, MCANAL="t";
 function renderMaterial(){
   const box=document.getElementById("material");
@@ -1254,13 +1305,15 @@ function mostra(v,push){
   document.getElementById("metas").hidden=v!=="metas";
   document.getElementById("frentes").hidden=v!=="frentes";
   document.getElementById("material").hidden=v!=="material";
-  document.getElementById("sum").hidden=v==="frentes"||v==="material";
-  document.getElementById("foot").hidden=v==="material";   // na aba de frentes a faixa de KPIs do ciclo sai
+  document.getElementById("distribuicao").hidden=v!=="distribuicao";
+  document.getElementById("sum").hidden=v==="frentes"||v==="material"||v==="distribuicao";
+  document.getElementById("foot").hidden=v==="material"||v==="distribuicao";   // na aba de frentes a faixa de KPIs do ciclo sai
   if(v==="criativos") renderCriativos();
   if(v==="paginas") renderPaginas();
   if(v==="metas") renderMetas();
   if(v==="frentes") renderFrentes();
   if(v==="material") renderMaterial();
+  if(v==="distribuicao") renderDistribuicao();
   if(push!==false) atualizaHash();
 }
 function atualizaHash(){
@@ -1375,7 +1428,7 @@ async function trocaCiclo(nome, rolar){
   finally{ sel.disabled=false; }
 }
 (function(){
-  { const ps=decodeURIComponent(location.hash.slice(1)).split("/"); if(ps.includes("criativos")) mostra("criativos",false); if(ps.includes("paginas")) mostra("paginas",false); if(ps.includes("metas")) mostra("metas",false); if(ps.includes("frentes")) mostra("frentes",false); if(ps.includes("material")) mostra("material",false); }
+  { const ps=decodeURIComponent(location.hash.slice(1)).split("/"); if(ps.includes("criativos")) mostra("criativos",false); if(ps.includes("paginas")) mostra("paginas",false); if(ps.includes("metas")) mostra("metas",false); if(ps.includes("frentes")) mostra("frentes",false); if(ps.includes("material")) mostra("material",false); if(ps.includes("distribuicao")) mostra("distribuicao",false); }
   if(!LISTA.length) return;   // sem arquivos dos ciclos fechados (ex.: Artifact), o seletor fica escondido
   const sel=document.getElementById("ciclo");
   [{nome:DATA0.ciclo.nome}, ...[...LISTA].reverse()].forEach((c,i)=>sel.append(el("option",{value:c.nome,text:c.nome+(i?"":" · atual")})));

@@ -65,7 +65,7 @@ def meta(tag, desde, ate_):
     thumbs, links, paginas = {}, {}, {}
     for act in CONTAS:
         try:
-            lista = meta_all(f'{act}/ads', {'fields': 'id,name,creative{image_url,thumbnail_url,instagram_permalink_url,asset_feed_spec{images,link_urls},object_story_spec{link_data{link},video_data{call_to_action{value{link}}}}}',
+            lista = meta_all(f'{act}/ads', {'fields': 'id,name,creative{image_url,thumbnail_url,instagram_permalink_url,asset_feed_spec{images,videos,link_urls},object_story_spec{link_data{link},video_data{call_to_action{value{link}}}}}',
                                             'filtering': filtro, 'limit': 100})
             lista = [x for x in lista if x['id'] in ads]
             hashes = {}
@@ -75,6 +75,10 @@ def meta(tag, desde, ate_):
                 feed = [i for i in ims if not any('stor' in (l.get('name') or '').lower() for l in i.get('adlabels', []))] or ims
                 if feed and feed[0].get('hash'): hashes[x['name']] = feed[0]['hash']
                 elif c.get('image_url'): thumbs.setdefault(x['name'], c['image_url'])
+                else:   # vídeo: a capa em resolução cheia vem no asset_feed_spec (a do feed); a thumbnail_url do criativo tem 64 px
+                    vs = (c.get('asset_feed_spec') or {}).get('videos') or []
+                    vf = [v for v in vs if not any('stor' in (l.get('name') or '').lower() for l in v.get('adlabels', []))] or vs
+                    if vf and vf[0].get('thumbnail_url'): thumbs.setdefault(x['name'], vf[0]['thumbnail_url'])
                 if c.get('instagram_permalink_url'): links.setdefault(x['name'], c['instagram_permalink_url'])
                 oss = c.get('object_story_spec') or {}
                 dest = ((c.get('asset_feed_spec') or {}).get('link_urls') or [{}])[0].get('website_url') or (oss.get('link_data') or {}).get('link') \
