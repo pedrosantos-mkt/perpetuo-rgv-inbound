@@ -240,6 +240,17 @@ dialog.det::backdrop{background:rgba(0,0,0,.72)}
 .note{font-size:12px;color:var(--faint);line-height:1.5;max-width:80ch;margin:10px 0 0}
 
 /* funil */
+.funnel.lt{flex-wrap:wrap;justify-content:center;gap:14px 0;padding:6px 0 2px}
+.funnel.lt .quebra{flex-basis:100%;height:0}
+.funnel.lt .stage{flex:1 1 150px;max-width:220px;min-width:140px;padding:18px 16px;align-items:center;text-align:center;gap:8px;border-radius:14px}
+.funnel.lt .stage span{font-size:11px}
+.funnel.lt .stage b{font-size:clamp(22px,2.2vw,30px)}
+.funnel.lt .stage small{font-size:12.5px}
+.funnel.lt .stage .meta-f,.funnel.lt .rate .meta-f{align-self:center;font-size:11.5px;padding:4px 9px}
+.funnel.lt .rate{flex:0 1 128px;min-width:96px;gap:5px}
+.funnel.lt .rate b{font-size:17px}
+.funnel.lt .rate span{font-size:10.5px}
+@media (max-width:720px){.funnel.lt .quebra{display:none}.funnel.lt .stage{flex-basis:44%}.funnel.lt .rate{flex-basis:44%}}
 .funnel{display:flex;align-items:stretch}   /* uma linha só, qualquer número de etapas */
 .stage{flex:1 1 0;min-width:0;background:var(--panel-2);border:1px solid var(--line-soft);border-radius:12px;padding:12px 9px;display:flex;flex-direction:column;gap:5px}
 .stage.key{border-color:var(--red);background:linear-gradient(180deg,rgba(var(--red-rgb),.14),var(--panel-2))}
@@ -972,13 +983,14 @@ function renderMaterial(){
   const chevLT=()=>{const cpm=div(tot.sp*1000,tot.imp), ctr=div(tot.clk,tot.imp), con=Math.min(div(tot.lpv,tot.clk),1), ic=div(tot.l,tot.lpv), ck=div(tot.cp,tot.l), pg=div(tot.cp,tot.lpv), cpa=div(tot.sp,tot.cp), q=div(tot.cq,tot.cp), cm=div(tot.sp,tot.cq);
     const cpv=div(tot.sp,tot.lpv), cpl=div(tot.sp,tot.l), cpc=div(tot.sp,tot.clk), P=(k,i)=>PL[k]?PL[k][i||0]:null;
     // mesma estrutura do funil da Máquina de Vendas: caixas com o volume e, entre elas, a taxa com a meta
-    const f=el("div",{class:"funnel"},
+    const f=el("div",{class:"funnel lt"},
       stage("Impressões",kfmt(tot.imp),"CPM "+brl(cpm,2),false,"meta "+brl(P("cpm")),fx(cpm,PL.cpm,true)),
       rate(pct(ctr,2),"CTR link","meta "+pct(P("ctr"),1),fx(ctr,PL.ctr)),
       stage("Cliques no link",int(tot.clk),"CPC "+(tot.clk?brl(cpc,2):"—")),
       rate(pct(con,0),"Connect","meta "+pct(P("connect"),0),fx(con,PL.connect)),
       stage("Visitas LP",int(tot.lpv),"custo/visita "+(tot.lpv?brl(cpv,2):"—"),false,"meta "+brl(P("cpv"),2),fx(cpv,PL.cpv,true)),
       rate(pct(ic,1),"Visita → checkout","meta "+pct(P("ic"),0),fx(ic,PL.ic)),
+      el("i",{class:"quebra","aria-hidden":"true"}),
       stage("Checkouts",int(tot.l),"custo/checkout "+(tot.l?brl(cpl,2):"—"),false,"meta "+brl(P("cpl"),2),fx(cpl,PL.cpl,true)),
       rate(tot.l?pct(ck,0):"—","Conversão","meta "+pct(P("checkout"),0),fx(ck,PL.checkout)),
       stage("Compras",int(tot.cp),"CPA "+(tot.cp?brl(cpa):"—"),true,"meta CPA "+brl(P("cpa")),fx(cpa,PL.cpa,true)),
