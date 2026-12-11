@@ -188,7 +188,7 @@ def coleta(m):
           sum(l[5] == 'o' for l in leads), 'orgânicos ·', sum(l[4] for l in leads), 'MQL ·', sum(l[7] for l in leads), 'SQL ·', fora, 'de outras campanhas pagas')
     return {**{k: m[k] for k in ('id', 'nome', 'inicio')}, 'tag': tag, 'ate': ate_, 'hora': dt.datetime.now(TZ).strftime('%H:%M'),
             'status': status, 'rows': rows, 'leads': leads, 'fora': fora, 'thumbs': thumbs, 'pag_ad': pag_ad,
-            **({'compras': compras, 'plano': m.get('plano')} if compras is not None else {}), 'links': links}
+            **({'compras': compras} if compras is not None else {}), **({'plano': m['plano']} if m.get('plano') else {}), 'links': links}
 
 
 arq = os.path.join(AQUI, 'material.json')

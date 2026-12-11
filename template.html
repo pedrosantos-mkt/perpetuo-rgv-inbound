@@ -247,15 +247,16 @@ dialog.det::backdrop{background:rgba(0,0,0,.72)}
 .fz-s.key{border-color:var(--red);background:linear-gradient(180deg,rgba(var(--red-rgb),.20),var(--panel-2))}
 .fz-s .lab{font:800 11.5px/1.25 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .fz-s.key .lab{color:#ff6b80}
-.fz-s .num{font-family:var(--f-display);font-size:clamp(20px,2.2vw,32px);font-weight:700;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.fz-s.inv{flex:1.35 1 0}
+.fz-s .num{font-family:var(--f-display);font-size:clamp(17px,1.65vw,24px);font-weight:700;letter-spacing:-.02em;line-height:1;white-space:nowrap}
 .fz-s small{font-size:13px;color:var(--muted);line-height:1.35} .fz-s small strong{display:block;color:var(--fg);font-weight:600;white-space:nowrap}
 .fz-meta{border:1px solid rgba(var(--ink-rgb),.2);background:rgba(var(--ink-rgb),.05);border-radius:8px;padding:6px 9px;font:800 13px/1.15 var(--f-body);white-space:nowrap}
 .fz-meta i{font-style:normal;font-size:10px;letter-spacing:.14em;color:var(--muted);margin-right:6px}
 .fz-s .fz-meta{display:flex;flex-direction:column;align-items:center;gap:3px;white-space:normal;max-width:100%} .fz-s .fz-meta i{margin:0}
 .fz-r .fz-meta{padding:5px 7px;font-size:12.5px} .fz-r .fz-meta i{margin-right:4px}
 .fz-meta.ok{border-color:rgba(var(--ok-rgb),.5);color:var(--ok)} .fz-meta.warn{border-color:var(--warn);color:var(--warn)} .fz-meta.bad{border-color:rgba(var(--red-rgb),.6);color:var(--bad)}
-.fz-r{position:relative;z-index:1;flex:0 0 clamp(78px,7.4vw,100px);display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
-.fz-r .fz-p{font:800 15px/1 var(--f-body);padding:9px 13px;border-radius:999px;border:1.5px solid rgba(var(--ink-rgb),.3);background:var(--bg);white-space:nowrap}
+.fz-r{position:relative;z-index:1;flex:0 0 clamp(70px,6.5vw,90px);display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
+.fz-r .fz-p{font:800 14px/1 var(--f-body);padding:8px 10px;border-radius:999px;border:1.5px solid rgba(var(--ink-rgb),.3);background:var(--bg);white-space:nowrap}
 .fz-r .fz-p.ok{color:var(--ok);border-color:var(--ok)} .fz-r .fz-p.warn{color:var(--warn);border-color:var(--warn)} .fz-r .fz-p.bad{color:var(--bad);border-color:var(--bad)}
 .fz-r span{font:800 10.5px/1.2 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 @media (max-width:1000px){.fz{height:auto;flex-wrap:wrap;justify-content:center;gap:10px 0}.fz::before{display:none}.fz-s{flex:0 0 30%;height:auto;min-height:150px}.fz-r{flex:0 0 18%}}
@@ -427,7 +428,8 @@ const META = {
   cpl: 330, sqlTx: .15, custoSql: 2200,
 };
 
-const brl = (v,d=0) => v==null||!isFinite(v) ? "—" : "R$ " + v.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+// valores em reais sempre redondos, sem centavos; só abaixo de R$ 1 ficam os centavos, para não virar "R$ 0"
+const brl = v => { if(v==null||!isFinite(v)) return "—"; const d=v!==0&&Math.abs(v)<1?2:0; return "R$ " + v.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d}); };
 const int = v => v==null||!isFinite(v) ? "—" : Math.round(v).toLocaleString("pt-BR");
 const pct = (v,d=1) => v==null||!isFinite(v) ? "—" : (v*100).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d}) + "%";
 const dec = (v,d=1) => v==null||!isFinite(v) ? "—" : v.toLocaleString("pt-BR",{maximumFractionDigits:d});
@@ -989,6 +991,26 @@ function renderMaterial(){
   const chev=(itens,o)=>el("div",{class:"mt-chev"+(o?" o":""),style:`grid-template-columns:repeat(${itens.length},minmax(0,1fr))`},...itens.map(([a,b,c])=>el("div",{},el("span",{text:a}),el("b",{class:"num",text:b}),el("small",{text:c}))));
   const titulo=(num,txt)=>txt;
   // funil do low ticket com as faixas do planejamento (verde, amarelo, vermelho)
+  const nDias=Math.max(1,new Set(M.rows.filter(r=>r[4]>0).map(r=>r[0])).size);
+  // funil das iscas gratuitas (material com plano de metas): mesma estrutura do low ticket, terminando em lead e MQL
+  const fzIsca=()=>{const P=(k,i)=>PL[k]?PL[k][i||0]:null, cpm=div(tot.sp*1000,tot.imp), ctr=div(tot.clk,tot.imp), con=Math.min(div(tot.lpv,tot.clk),1), cpc=div(tot.sp,tot.clk), cpv=div(tot.sp,tot.lpv),
+      cv=div(tot.l,tot.lpv), cpl=div(tot.sp,tot.l), q=div(tot.m,tot.l), cm=div(tot.sp,tot.m), tem=k=>PL[k]!=null;
+    const S=(lab,val,s1,s2,meta,tn,cls,h)=>el("div",{class:"fz-s "+(cls||""),style:`--h:${h}%`},el("span",{class:"lab",text:lab}),el("b",{class:"num",text:val}),
+      s1?el("small",{},s1,el("strong",{text:" "+s2})):null,meta?el("div",{class:"fz-meta "+(tn||"")},el("i",{text:"META"}),meta):null);
+    const Rt=(v,lab,meta,tn)=>el("div",{class:"fz-r"},el("b",{class:"fz-p "+(tn||""),text:v}),el("span",{text:lab}),meta?el("div",{class:"fz-meta"},el("i",{text:"META"}),meta):null);
+    return el("div",{},el("div",{class:"fz"},
+      S("Investimento",brl(tot.sp),"por dia",brl(div(tot.sp,nDias)),null,"","first inv",100),
+      Rt(brl(cpm,2),"CPM",tem("cpm")?brl(P("cpm")):null,fx(cpm,PL.cpm,true)),
+      S("Impressões",kfmt(tot.imp),"","",null,"","",97),
+      Rt(pct(ctr,2),"CTR link",tem("ctr")?pct(P("ctr"),1):null,fx(ctr,PL.ctr)),
+      S("Cliques no link",int(tot.clk),"CPC",tot.clk?brl(cpc,2):"—",null,"","",94),
+      Rt(pct(con,0),"Connect",tem("connect")?pct(P("connect"),0):null,fx(con,PL.connect)),
+      S("Visitas LP",int(tot.lpv),"Custo/visita",tot.lpv?brl(cpv,2):"—",tem("cpv")?brl(P("cpv"),2):null,fx(cpv,PL.cpv,true),"",88),
+      Rt(tot.lpv?pct(cv,1):"—","Conversão",tem("conv")?pct(P("conv"),0):null,fx(cv,PL.conv)),
+      S("Leads",int(tot.l),"Custo/lead",tot.l?brl(cpl,2):"—",tem("cpl")?brl(P("cpl"),2):null,fx(cpl,PL.cpl,true),"key",84),
+      Rt(tot.l?pct(q,0):"—","Qualificação",tem("q")?pct(P("q"),0):null,fx(q,PL.q)),
+      S("Qualificados",int(tot.m),"Custo",tot.m?brl(cm,2):"—",tem("cmql")?"custo "+brl(P("cmql"),2):null,fx(cm,PL.cmql,true),"key",84)),
+      PL.fonte?el("p",{class:"note",style:"margin-top:4px",text:`Metas verdes (${PL.fonte}): verde dentro da meta, amarelo pede revisão, vermelho pede pausa ou troca. Qualificados = leads com faturamento acima de R$ 100 mil no formulário.`}):null);};
   const chevLT=()=>{const cpm=div(tot.sp*1000,tot.imp), ctr=div(tot.clk,tot.imp), con=Math.min(div(tot.lpv,tot.clk),1), ic=div(tot.l,tot.lpv), ck=div(tot.cp,tot.l), pg=div(tot.cp,tot.lpv), cpa=div(tot.sp,tot.cp), q=div(tot.cq,tot.cp), cm=div(tot.sp,tot.cq);
     const cpv=div(tot.sp,tot.lpv), cpl=div(tot.sp,tot.l), cpc=div(tot.sp,tot.clk), P=(k,i)=>PL[k]?PL[k][i||0]:null;
     // mesma estrutura do funil da Máquina de Vendas: caixas com o volume e, entre elas, a taxa com a meta
@@ -997,7 +1019,9 @@ function renderMaterial(){
       s1?el("small",{},s1,el("strong",{text:" "+s2})):null,meta?el("div",{class:"fz-meta "+(tn||"")},el("i",{text:"META"}),meta):null);
     const Rt=(v,lab,meta,tn)=>el("div",{class:"fz-r"},el("b",{class:"fz-p "+(tn||""),text:v}),el("span",{text:lab}),el("div",{class:"fz-meta"},el("i",{text:"META"}),meta));
     const f=el("div",{class:"fz"},
-      S("Impressões",kfmt(tot.imp),"CPM",brl(cpm,2),brl(P("cpm")),fx(cpm,PL.cpm,true),"first",100),
+      S("Investimento",brl(tot.sp),"por dia",brl(div(tot.sp,nDias)),null,"","first inv",100),
+      Rt(brl(cpm,2),"CPM",brl(P("cpm")),fx(cpm,PL.cpm,true)),
+      S("Impressões",kfmt(tot.imp),"","",null,"","",97),
       Rt(pct(ctr,2),"CTR link",pct(P("ctr"),1),fx(ctr,PL.ctr)),
       S("Cliques no link",int(tot.clk),"CPC",tot.clk?brl(cpc,2):"—",null,"","",94),
       Rt(pct(con,0),"Connect",pct(P("connect"),0),fx(con,PL.connect)),
@@ -1035,9 +1059,7 @@ function renderMaterial(){
     el("div",{class:"mt-selbar"},tog,el("label",{class:"mt-sel"},el("span",{text:MCANAL==="t"?"Material · tráfego":"Material · orgânico"}),sel),
       el("p",{text:MCANAL==="t"?"Materiais com campanha paga: funil, campanhas e criativos de cada um.":"Materiais divulgados sem anúncio: leads, MQL e SQL por canal."})),
     temT?sec(`${M.nome} · tráfego pago`,`${dBR(M.inicio)} até hoje, ${dBR(M.ate)}, às ${M.hora} (parcial) · Meta (contas MV e Perpétuo RGV) · campanhas com [${M.tag}] no nome · leads pelas UTMs`,
-      LTK?chevLT():chev([["Investimento",brl(tot.sp),`CPM ${brl(div(tot.sp*1000,tot.imp),2)}`],["CTR no link",pct(div(tot.clk,tot.imp),2),"das impressões"],
-        ["Connect rate",pct(Math.min(div(tot.lpv,tot.clk),1),0),"dos cliques"],["Conversão da página",pct(div(tot.l,tot.lpv),1),"das visitas"],
-        ["Leads",int(tot.l),`custo ${brl(div(tot.sp,tot.l),2)}`],["Qualificação",pct(div(tot.m,tot.l),1),"dos leads viram MQL"],["MQL",int(tot.m),`custo ${brl(div(tot.sp,tot.m),2)}`]])):
+      LTK?chevLT():fzIsca()):
       null,
     temT?tabela("Campanhas","ordenadas por investimento","Campanha",camps.map(x=>[[stt(x.k),curto(nomeC[x.k]||x.k||"Sem campanha na UTM")],x]),true):null,
     temT?tabela("Conjuntos","público de cada campanha, pela UTM term","Conjunto",conjs.map(x=>{const [c,j]=nomeJ[x.k]||[x.k.split("|")[0],x.k.split("|")[1]]; return [[el("span",{class:"st off",text:curto(nomeC[n(c)]||c).toUpperCase()}),j||"Sem conjunto na UTM"],x];}),false):null,
