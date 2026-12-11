@@ -157,12 +157,34 @@ def guru(m, q_em, ini, fim):
     return out
 
 
+_TODOS = None
+def todos_envios():
+    """Envios de todos os formulários [TI<>MKT][RGV] desde o início do material mais antigo (uma leitura por rodada).
+    As páginas dos materiais trocam e somam formulários (ex.: PERPETUO RGV + Tributario Raiox na mesma página);
+    ler um form só por material deixava leads de fora."""
+    global _TODOS
+    if _TODOS is None:
+        from concurrent.futures import ThreadPoolExecutor
+        H = HS_HEAD(); fs, p = [], {'limit': 100}
+        while True:
+            j = req('GET', 'https://api.hubapi.com/marketing/v3/forms', headers=H, params=p); fs += j['results']
+            a = j.get('paging', {}).get('next', {}).get('after')
+            if not a: break
+            p = {'limit': 100, 'after': a}
+        fs = [f for f in fs if '[TI<>MKT][RGV]' in f['name'] and 'LEAD ADS' not in f['name'].upper()]
+        ini = min(x['inicio'] for x in MATS)
+        t0 = int(dt.datetime.fromisoformat(ini).replace(tzinfo=TZ).timestamp() * 1000)
+        with ThreadPoolExecutor(2) as ex: _TODOS = [s for l in ex.map(lambda f: envios(t0, f['id']), fs) for s in l]
+        print(len(fs), 'formulários [TI<>MKT][RGV] ·', len(_TODOS), 'envios desde', ini)
+    return _TODOS
+
+
 def coleta(m):
     tag, ini0, ate_ = m.get('tag'), m['inicio'], hoje().isoformat()
     rows, status, thumbs, links, pag_ad = meta(tag, ini0, ate_) if tag else ([], {}, {}, {}, {})
     t0 = int(dt.datetime.fromisoformat(ini0).replace(tzinfo=TZ).timestamp() * 1000)
     vistos, leads, fora, prim = set(), [], 0, {}
-    subs = [s for f in m.get('forms', [FORM]) for s in envios(t0, f)]
+    subs = [s for s in todos_envios() if s['submittedAt'] >= t0]   # todos os forms [TI<>MKT][RGV]: a página pode ter mais de um
     for s in sorted(subs, key=lambda s: s['submittedAt']):
         pg = (s.get('pageUrl') or '').lower()
         v = {x['name']: x['value'] for x in s['values']}
@@ -195,7 +217,8 @@ arq = os.path.join(AQUI, 'material.json')
 antes = json.load(open(arq)) if os.path.exists(arq) else {}
 antes = {x['id']: x for x in antes.get('materiais', [])}
 out = []
-for m in json.load(open(os.path.join(AQUI, 'materiais.json')))['materiais']:
+MATS = json.load(open(os.path.join(AQUI, 'materiais.json')))['materiais']
+for m in MATS:
     try: out.append(coleta(m))
     except Exception as e:
         print(m['nome'], ': coleta falhou (', str(e)[:120], ') · mantém o dado anterior')
