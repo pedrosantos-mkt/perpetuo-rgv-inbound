@@ -183,7 +183,7 @@ def coleta(m):
     tag, ini0, ate_ = m.get('tag'), m['inicio'], hoje().isoformat()
     rows, status, thumbs, links, pag_ad = meta(tag, ini0, ate_) if tag else ([], {}, {}, {}, {})
     t0 = int(dt.datetime.fromisoformat(ini0).replace(tzinfo=TZ).timestamp() * 1000)
-    vistos, leads, fora, prim = set(), [], 0, {}
+    vistos, leads, fora, prim, sem = set(), [], 0, {}, [0, 0]
     subs = [s for s in todos_envios() if s['submittedAt'] >= t0]   # todos os forms [TI<>MKT][RGV]: a página pode ter mais de um
     for s in sorted(subs, key=lambda s: s['submittedAt']):
         pg = (s.get('pageUrl') or '').lower()
@@ -197,6 +197,8 @@ def coleta(m):
         vistos.add((em, d))
         if tag and N(tag) in N(v.get('utm_campaign')): o, c = 't', ''
         elif pago(v): fora += 1; continue
+        elif not (v.get('utm_source') or '').strip() and not (v.get('utm_medium') or '').strip():
+            sem[0] += 1; sem[1] += int(mais(v.get('annualrevenue'))); continue   # sem UTM não dá para dizer a origem: fica fora de tráfego e de orgânico
         else: o, c = 'o', canal(v, pg)
         prim.setdefault(em, d)
         leads.append([d, v.get('utm_campaign', ''), v.get('utm_term', ''), v.get('utm_content', ''), int(mais(v.get('annualrevenue'))), o, c, em, norm_page(pg)])
@@ -209,7 +211,7 @@ def coleta(m):
     print(m['nome'], '· tráfego R$', round(sum(r[4] for r in rows)), '·', sum(l[5] == 't' for l in leads), 'leads de tráfego ·',
           sum(l[5] == 'o' for l in leads), 'orgânicos ·', sum(l[4] for l in leads), 'MQL ·', sum(l[7] for l in leads), 'SQL ·', fora, 'de outras campanhas pagas')
     return {**{k: m[k] for k in ('id', 'nome', 'inicio')}, 'tag': tag, 'ate': ate_, 'hora': dt.datetime.now(TZ).strftime('%H:%M'),
-            'status': status, 'rows': rows, 'leads': leads, 'fora': fora, 'thumbs': thumbs, 'pag_ad': pag_ad,
+            'status': status, 'rows': rows, 'leads': leads, 'fora': fora, 'sem_utm': sem, 'thumbs': thumbs, 'pag_ad': pag_ad,
             **({'compras': compras} if compras is not None else {}), **({'plano': m['plano']} if m.get('plano') else {}), 'links': links}
 
 
