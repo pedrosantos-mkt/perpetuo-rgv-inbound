@@ -1336,6 +1336,96 @@
     "morto": 2.0,
     "volta": 0.0
    }
+  },
+  "2026-12-10": {
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario": {
+    "sess": 141,
+    "rol": 10155.5,
+    "ativo": 3194.0,
+    "raiva": 0.0,
+    "morto": 6.0,
+    "volta": 1.0
+   },
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria": {
+    "sess": 102,
+    "rol": 2675.64,
+    "ativo": 5632.0,
+    "raiva": 0.0,
+    "morto": 3.0,
+    "volta": 3.0
+   },
+   "ricardonunes.metodorgv.com.br/stories-formulario": {
+    "sess": 44,
+    "rol": 4389.0,
+    "ativo": 1881.0,
+    "raiva": 0.0,
+    "morto": 7.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-aula": {
+    "sess": 30,
+    "rol": 861.3,
+    "ativo": 1344.0,
+    "raiva": 0.0,
+    "morto": 1.0,
+    "volta": 1.0
+   },
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria-obrigado": {
+    "sess": 35,
+    "rol": 3160.33,
+    "ativo": 1512.0,
+    "raiva": 0.0,
+    "morto": 6.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario-v2": {
+    "sess": 15,
+    "rol": 1053.66,
+    "ativo": 257.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada-v2": {
+    "sess": 9,
+    "rol": 296.0,
+    "ativo": 296.0,
+    "raiva": 0.0,
+    "morto": 1.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/proibido-perder-venda-obrigado": {
+    "sess": 1,
+    "rol": 93.33,
+    "ativo": 341.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/caixaforte1": {
+    "sess": 1,
+    "rol": 24.0,
+    "ativo": 7.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/proibido-perder-venda": {
+    "sess": 1,
+    "rol": 40.0,
+    "ativo": 53.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/novo-jogo": {
+    "sess": 1,
+    "rol": 32.0,
+    "ativo": 21.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   }
   }
  }
 }
