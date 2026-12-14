@@ -1463,9 +1463,15 @@ function aplicaPeriodo(){
   const inteiro=i0===0&&i1===dias.length-1;
   DATA=inteiro?F:recorta(F,i0,i1); deriva(); render();
   document.getElementById("per-wrap").classList.toggle("ativo",!inteiro); document.getElementById("per-limpa").hidden=inteiro;
+  sincSel();
 }
+// o seletor de ciclo acompanha as datas: se batem com um recorte fixo do ciclo, marca a opção dele
+function sincSel(){ const sel=document.getElementById("ciclo"); if(!sel||!sel.options.length) return;
+  const nome=DATA.ciclo.nome, de=document.getElementById("per-de"), ate=document.getElementById("per-ate");
+  const cl=(x,i)=>x<i.min?i.min:x>i.max?i.max:x, p=((METAS[nome]||{}).periodos||[]).find(([a,b])=>DATA.recorte&&de.value===cl(a,de)&&ate.value===cl(b,ate));
+  sel.value=p?[nome,p[0],p[1]].join("|"):nome; }
 ["per-de","per-ate"].forEach(id=>document.getElementById(id).addEventListener("change",aplicaPeriodo));
-document.getElementById("per-limpa").addEventListener("click",()=>{const F=CACHE_C[DATA.ciclo.nome]||DATA; DATA=F; preparaPeriodo(); deriva(); render();});
+document.getElementById("per-limpa").addEventListener("click",()=>{const F=CACHE_C[DATA.ciclo.nome]||DATA; DATA=F; preparaPeriodo(); deriva(); render(); sincSel();});
 preparaPeriodo();
 
 // seletor de ciclo: o atual vem embutido; os fechados são lidos de c/<ciclo>.json e guardados aqui
@@ -1485,8 +1491,13 @@ async function trocaCiclo(nome, rolar){
   { const ps=decodeURIComponent(location.hash.slice(1)).split("/"); if(ps.includes("criativos")) mostra("criativos",false); if(ps.includes("paginas")) mostra("paginas",false); if(ps.includes("metas")) mostra("metas",false); if(ps.includes("frentes")) mostra("frentes",false); if(ps.includes("material")) mostra("material",false); if(ps.includes("distribuicao")) mostra("distribuicao",false); }
   if(!LISTA.length) return;   // sem arquivos dos ciclos fechados (ex.: Artifact), o seletor fica escondido
   const sel=document.getElementById("ciclo");
-  [{nome:DATA0.ciclo.nome}, ...[...LISTA].reverse()].forEach((c,i)=>sel.append(el("option",{value:c.nome,text:c.nome+(i?"":" · atual")})));
-  sel.addEventListener("change",()=>trocaCiclo(sel.value));
+  // além do ciclo inteiro, cada ciclo pode ter recortes fixos de datas (metas.json → periodos), ex.: RGV 46 de 09/12 a 31/12
+  [{nome:DATA0.ciclo.nome}, ...[...LISTA].reverse()].forEach((c,i)=>{ sel.append(el("option",{value:c.nome,text:c.nome+(i?"":" · atual")}));
+    ((METAS[c.nome]||{}).periodos||[]).forEach(([a,b])=>sel.append(el("option",{value:[c.nome,a,b].join("|"),text:`${c.nome} · ${dBR(a)} a ${dBR(b)}`}))); });
+  sel.addEventListener("change",async()=>{ const esc=sel.value, [nome,a,b]=esc.split("|");
+    await trocaCiclo(nome);
+    if(a&&DATA.ciclo.nome===nome){ const de=document.getElementById("per-de"), ate=document.getElementById("per-ate");
+      de.value=a<de.min?de.min:a>de.max?de.max:a; ate.value=b>ate.max?ate.max:b<ate.min?ate.min:b; aplicaPeriodo(); } });
   document.getElementById("sel-wrap").hidden=false;
   const partes=decodeURIComponent(location.hash.slice(1)).split("/"), h=(partes.find(x=>/^RGV-/.test(x))||"").replace("-"," ");
   if(h && LISTA.some(c=>c.nome===h)) trocaCiclo(h);
