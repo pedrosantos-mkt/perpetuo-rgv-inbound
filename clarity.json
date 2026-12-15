@@ -1600,6 +1600,112 @@
     "morto": 0.0,
     "volta": 1.0
    }
+  },
+  "2026-12-14": {
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria-obrigado": {
+    "sess": 116,
+    "rol": 9349.5,
+    "ativo": 1154.0,
+    "raiva": 1.0,
+    "morto": 5.0,
+    "volta": 8.0
+   },
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario": {
+    "sess": 175,
+    "rol": 10428.46,
+    "ativo": 3230.0,
+    "raiva": 1.0,
+    "morto": 14.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-aula": {
+    "sess": 58,
+    "rol": 1452.1,
+    "ativo": 1615.0,
+    "raiva": 0.0,
+    "morto": 3.0,
+    "volta": 1.0
+   },
+   "ricardonunes.metodorgv.com.br/stories-formulario": {
+    "sess": 52,
+    "rol": 5151.26,
+    "ativo": 2191.0,
+    "raiva": 0.0,
+    "morto": 4.0,
+    "volta": 1.0
+   },
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria": {
+    "sess": 257,
+    "rol": 5431.0,
+    "ativo": 12456.0,
+    "raiva": 0.0,
+    "morto": 13.0,
+    "volta": 39.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada-v2": {
+    "sess": 25,
+    "rol": 879.95,
+    "ativo": 2373.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 1.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada": {
+    "sess": 2,
+    "rol": 199.0,
+    "ativo": 98.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/video-midia-social": {
+    "sess": 1,
+    "rol": 100.0,
+    "ativo": 2.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario-v2": {
+    "sess": 14,
+    "rol": 616.16,
+    "ativo": 300.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/caixaforte1": {
+    "sess": 1,
+    "rol": 24.0,
+    "ativo": 11.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/rgvcimedobg-cp3": {
+    "sess": 7,
+    "rol": 700.0,
+    "ativo": 35.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-video": {
+    "sess": 3,
+    "rol": 147.0,
+    "ativo": 165.0,
+    "raiva": 0.0,
+    "morto": 1.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/provas-sociais-rgv": {
+    "sess": 1,
+    "rol": 52.0,
+    "ativo": 16.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   }
   }
  }
 }
