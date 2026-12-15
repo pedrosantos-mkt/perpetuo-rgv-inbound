@@ -151,6 +151,50 @@
      36
     ]
    }
+  },
+  {
+   "id": "caixa-forte",
+   "nome": "Caixa Forte",
+   "pagina": [
+    "funil-caixa-forte"
+   ],
+   "tag": "CFEF",
+   "inicio": "2026-12-11",
+   "plano": {
+    "fonte": "planejamento-iscas-gratuitas.vercel.app",
+    "cpm": [
+     38,
+     42
+    ],
+    "ctr": [
+     0.011,
+     0.009
+    ],
+    "connect": [
+     0.75,
+     0.7
+    ],
+    "cpv": [
+     4.61,
+     5.5
+    ],
+    "conv": [
+     0.15,
+     0.12
+    ],
+    "cpl": [
+     30.71,
+     36
+    ],
+    "q": [
+     0.38,
+     0.32
+    ],
+    "cmql": [
+     80.81,
+     95
+    ]
+   }
   }
  ]
 }
