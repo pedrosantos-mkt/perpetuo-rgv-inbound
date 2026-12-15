@@ -11,7 +11,7 @@ import unicodedata, sys, comum
 from comum import *
 
 _req = comum.req   # no limite de chamadas do Meta, desiste mais cedo (3 tentativas) para não segurar o painel
-comum.req = req = lambda m, u, tries=3, **kw: _req(m, u, tries=tries, **kw)
+comum.req = req = lambda m, u, tries=4, **kw: _req(m, u, tries=tries, **kw)
 CONTAS = ['act_171474008015977', 'act_696363384474339']   # MV e Perpétuo RGV
 FORM = '920761b7-fa8b-4782-8c33-859fae7b1a8e'            # [FORM][TI<>MKT][RGV] - PERPETUO RGV
 N = lambda s: unicodedata.normalize('NFD', s or '').encode('ascii', 'ignore').decode().upper().strip()
@@ -49,7 +49,12 @@ def canal(v, pg=''):
 def meta(tag, desde, ate_):
     filtro = json.dumps([{'field': 'campaign.name', 'operator': 'CONTAIN', 'value': tag}])
     rows, ads, status = [], set(), {}
+    contas = []   # só as contas que têm campanha com a etiqueta: poupa chamadas (o Meta limita por conta)
     for act in CONTAS:
+        cs = meta_all(f'{act}/campaigns', {'fields': 'name,effective_status', 'filtering': filtro, 'limit': 200})
+        if cs: contas.append(act)
+        for c in cs: status[c['name']] = c['effective_status']
+    for act in contas:
         for r in meta_all(f'{act}/insights', {'level': 'ad', 'time_increment': 1, 'filtering': filtro, 'limit': 500,
                                                'time_range': json.dumps({'since': desde, 'until': ate_}),
                                                'fields': 'campaign_name,adset_name,ad_name,ad_id,spend,impressions,inline_link_clicks,actions'}):
@@ -58,12 +63,9 @@ def meta(tag, desde, ate_):
                          int(r.get('impressions', 0)), int(r.get('inline_link_clicks', 0)), int(a.get('landing_page_view', 0)),
                          int(a.get('offsite_conversion.fb_pixel_lead', a.get('lead', 0)))])
             ads.add(r['ad_id'])
-        if any(r for r in rows):
-            for c in meta_all(f'{act}/campaigns', {'fields': 'name,effective_status', 'filtering': filtro, 'limit': 200}):
-                status[c['name']] = c['effective_status']
     # imagem do criativo em resolução cheia (a do feed, pelo hash em /adimages) e link do post no Instagram
     thumbs, links, paginas = {}, {}, {}
-    for act in CONTAS:
+    for act in contas:
         try:
             lista = meta_all(f'{act}/ads', {'fields': 'id,name,creative{image_url,thumbnail_url,instagram_permalink_url,asset_feed_spec{images,videos,link_urls},object_story_spec{link_data{link},video_data{call_to_action{value{link}}}}}',
                                             'filtering': filtro, 'limit': 100})
@@ -221,6 +223,7 @@ antes = {x['id']: x for x in antes.get('materiais', [])}
 out = []
 MATS = json.load(open(os.path.join(AQUI, 'materiais.json')))['materiais']
 for m in MATS:
+    if out: time.sleep(20)   # respiro entre materiais: várias consultas seguidas na mesma conta batem no limite do Meta
     try: out.append(coleta(m))
     except Exception as e:
         print(m['nome'], ': coleta falhou (', str(e)[:120], ') · mantém o dado anterior')
