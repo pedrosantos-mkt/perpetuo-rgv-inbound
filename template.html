@@ -435,6 +435,7 @@ const pct = (v,d=1) => v==null||!isFinite(v) ? "—" : (v*100).toLocaleString("p
 const dec = (v,d=1) => v==null||!isFinite(v) ? "—" : v.toLocaleString("pt-BR",{maximumFractionDigits:d});
 const kfmt = v => v>=1e6 ? (v/1e6).toLocaleString("pt-BR",{maximumFractionDigits:2})+" mi" : v>=1e3 ? (v/1e3).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil" : int(v);
 const dBR = iso => iso.slice(8,10)+"/"+iso.slice(5,7);
+const dSem = iso => dBR(iso)+" · "+["dom","seg","ter","qua","qui","sex","sáb"][new Date(iso.slice(0,10)+"T12:00:00").getDay()];
 const div = (a,b) => b ? a/b : null;
 const el = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==="class") e.className=v; else if(k==="text") e.textContent=v; else e.setAttribute(k,v);} kids.flat().forEach(k=>k!=null&&e.append(k)); return e; };
 // tom em relação à meta: "menor é melhor" por padrão
@@ -824,7 +825,7 @@ function chartDia(){
 function tabelaDia(){
   const H=["Dia","Investimento","CPM","CTR link","Cliques","Visitas","Leads","MQL","Meta MQL","Custo MQL","SQL","% SQL","Custo SQL","Cadeiras"];
   const tb=el("tbody");
-  [...D].reverse().forEach((r,i)=>{const hj=PARC&&i===0, mq=r[12]||0; tb.append(el("tr",hj?{class:"hoje"}:{},td(dBR(r[0])+(hj?` · hoje até ${DATA.hora}`:""),"","num"),td(brl(r[1]),H[1]),td(brl(r[7],2),H[2],tone(r[7],META.cpm)),td(pct(r[8],2),H[3],tone(r[8],META.ctr,false)),
+  [...D].reverse().forEach((r,i)=>{const hj=PARC&&i===0, mq=r[12]||0; tb.append(el("tr",hj?{class:"hoje"}:{},td(dSem(r[0])+(hj?` · hoje até ${DATA.hora}`:""),"","num"),td(brl(r[1]),H[1]),td(brl(r[7],2),H[2],tone(r[7],META.cpm)),td(pct(r[8],2),H[3],tone(r[8],META.ctr,false)),
     td(int(r[3]),H[4]),td(int(r[4]),H[5]),td(int(r[5]),H[6]),td(int(mq),H[7],hj?"":tone(mq,r[11],false)),td(hj&&r[11]!=null?int(r[11]*FR):int(r[11]),H[8]),
     td(brl(div(r[1],mq)),H[9],tone(div(r[1],mq),META.cpl)),td(int(r[6]),H[10]),td(pct(div(r[6],mq),0),H[11]),td(r[6]?brl(div(r[1],r[6])):"—",H[12],r[6]?tone(div(r[1],r[6]),META.custoSql):""),td(r[13]?int(r[13]):"—",H[13])))});
   const sm=k=>D.reduce((a,r)=>a+(r[k]||0),0), gsp=GG&&!GG.sem_gasto?GG.spend:0;
@@ -1065,7 +1066,7 @@ function renderMaterial(){
     temT?tabela("Conjuntos","público de cada campanha, pela UTM term","Conjunto",conjs.map(x=>{const [c,j]=nomeJ[x.k]||[x.k.split("|")[0],x.k.split("|")[1]]; return [[el("span",{class:"st off",text:curto(nomeC[n(c)]||c).toUpperCase()}),j||"Sem conjunto na UTM"],x];}),false):null,
     temT&&cardsPgT.length?sec("Páginas","página de destino dos anúncios do material · gasto pelo destino de cada anúncio, leads pela página do formulário · clique para abrir",el("div",{class:"cri-grid"},...cardsPgT)):null,
     temT?sec("Criativos · do melhor para o pior",el("div",{class:"mt-leg"},el("span",{},el("i",{class:"bom"}),`abaixo da média (${brl(MQLT,2)} por MQL)`),el("span",{},el("i",{class:"medio"}),"na média (±10%)"),el("span",{},el("i",{class:"ruim"}),"acima da média ou sem MQL"),el("span",{text:"· clique na imagem para ver no Instagram"})),el("div",{class:"cri-grid"},...cards)):null,
-    temT?tabela("Dia a dia","mais recente primeiro","Dia",dias.map(x=>[[dBR(x.k)+(x.k===M.ate?" · hoje (parcial)":"")],x]),true):null,
+    temT?tabela("Dia a dia","mais recente primeiro","Dia",dias.map(x=>[[dSem(x.k)+(x.k===M.ate?" · hoje (parcial)":"")],x]),true):null,
     blocoO,
     temO&&cardsPgO.length?sec("Páginas","páginas em que os leads orgânicos preencheram o formulário · clique para abrir",el("div",{class:"cri-grid"},...cardsPgO)):null,
     el("p",{class:"note",text:`Lead = envio do formulário PERPÉTUO RGV na página do material, 1 por e-mail por dia, sem testes e sem @grupor1.com. Tráfego = lead da campanha do material (UTM com [${M.tag||"—"}]), ligado ao conjunto e ao criativo pelas UTMs; orgânico = lead com UTM de canal orgânico (sem mídia paga), com o canal pela UTM. MQL = faturamento acima de R$ 100 mil/mês no formulário; SQL = a pessoa tem negócio que chegou em Em Agendamento (ou depois) a partir do dia em que baixou o material. Qualificação = MQL ÷ leads; conversão = leads ÷ visitas; connect = visitas ÷ cliques.${M.fora?` A página teve mais ${int(M.fora)} leads de outras campanhas pagas, fora desta aba.`:""}${M.sem_utm&&M.sem_utm[0]?` Outros ${int(M.sem_utm[0])} leads (${int(M.sem_utm[1])} MQL) chegaram sem UTM nenhuma: não dá para dizer a origem, então não entram em tráfego nem em orgânico.`:""}`})].filter(Boolean));
