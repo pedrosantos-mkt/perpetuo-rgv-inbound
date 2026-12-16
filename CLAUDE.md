@@ -7,6 +7,7 @@ Painel no ar: https://perpetuo-rgv-inbound.vercel.app (Vercel, time grupo-r3). R
 - Se o push for recusado: `git pull --rebase` e push de novo. Em conflito, mostrar as duas versões e perguntar qual fica.
 - **Nunca** `git push --force`, nunca `git reset --hard` em cima do trabalho de outro.
 - **Nunca** publicar direto na Vercel (`vercel deploy`). Publicar só pelo GitHub: push + `gh workflow run atualizar.yml`.
+- Mudança só de visual (`template.html`): publicar rápido com `gh workflow run atualizar.yml -f visual=true` (reaproveita os dados da última coleta, ~1 min). Mudança de regra ou de coleta: rodar sem o `-f`.
 - Não commitar o que a coleta gera (`data.json`, `index.html`, `site/index.html`, `raw/`): o workflow refaz tudo.
 - Tokens (Meta, HubSpot, Clarity, Vercel) ficam só nos secrets do GitHub. Nunca escrever token em arquivo, nem imprimir.
 

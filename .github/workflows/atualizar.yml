@@ -3,7 +3,12 @@ name: Atualizar painel
 on:
   schedule:
     - cron: '17 0,9,12,15,18,21 * * *'   # 6h17, 9h17, 12h17, 15h17, 18h17 e 21h17 de Brasília (UTC-3); sem madrugada
-  workflow_dispatch: {}    # botão "Atualizar agora" da página e manual
+  workflow_dispatch:       # botão "Atualizar agora" da página e manual
+    inputs:
+      visual:
+        description: 'Só visual: republica o template com os dados da última coleta (sem chamar Meta/HubSpot)'
+        type: boolean
+        default: false
 
 concurrency:
   group: atualizar
@@ -27,6 +32,8 @@ jobs:
           path: |
             material.json
             distribuicao.json
+            data.json
+            etapas.json
           key: coleta-${{ github.run_id }}
           restore-keys: coleta-
       - name: Coletar Meta e HubSpot
@@ -36,7 +43,12 @@ jobs:
           VENDAS_URL: ${{ secrets.VENDAS_URL }}
           CLARITY_TOKEN: ${{ secrets.CLARITY_TOKEN }}
           GURU_TOKEN: ${{ secrets.GURU_TOKEN }}
-        run: ./atualizar.sh
+        run: |
+          if [ "${{ inputs.visual }}" = "true" ] && [ -f data.json ]; then
+            echo "só visual: dados da última coleta"; python3 -u gerar.py
+          else
+            ./atualizar.sh
+          fi
       - name: Guardar o Clarity do dia
         run: |
           git diff --quiet -- clarity.json && exit 0
