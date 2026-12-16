@@ -21,6 +21,14 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install requests
+      # último material.json/distribuicao.json coletado: se o Meta limitar as chamadas, o painel mantém o dado da rodada anterior
+      - uses: actions/cache@v4
+        with:
+          path: |
+            material.json
+            distribuicao.json
+          key: coleta-${{ github.run_id }}
+          restore-keys: coleta-
       - name: Coletar Meta e HubSpot
         env:
           META_TOKEN: ${{ secrets.META_TOKEN }}
