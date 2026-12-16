@@ -114,6 +114,20 @@ details.ler dd{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
 .mt-vazio{border:1px dashed var(--line-soft);border-radius:14px;padding:16px;color:var(--faint);font-size:13px;text-align:center}
 :root{--org:#4aa3ff}
 .cri-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.mtc-ctl{justify-content:flex-end;margin:-34px 0 12px}
+.mtc-h{font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;margin:20px 0 10px}
+.mtc-h.bom{color:var(--ok)} .mtc-h.ruim{color:var(--bad)} .mtc-h.teste{color:var(--muted)}
+.mtc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.cri.mtc .thumb{aspect-ratio:1/1} .cri.mtc a{text-decoration:none}
+.cri.mtc .rk{left:10px;right:auto;background:rgba(0,0,0,.72);color:#fff}
+.mtc-ig{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.72);color:#fff;font:700 11px/1 var(--f-body);padding:7px 10px;border-radius:999px}
+.mtc-ig svg{width:14px;height:14px}
+.cri.mtc .nm span{font:600 11.5px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace}
+.mtc-big{display:block;font:800 24px/1.05 var(--f-display)} .mtc-big.bom{color:var(--ok)} .mtc-big.ruim{color:var(--bad)} .mtc-big.teste{color:var(--fg)}
+.mtc-lb{display:block;margin-top:4px;font:700 10px/1.2 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.cri.mtc dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mtc-inv{border-top:1px solid var(--line-soft);padding-top:8px;margin-top:auto}
+@media (max-width:1150px){.mtc-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))} .mtc-ctl{margin:0 0 12px;justify-content:flex-start}}
 .cri{border:1px solid var(--line-soft);border-radius:16px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .cri .thumb{position:relative;aspect-ratio:4/3;background:var(--panel-2);display:flex;align-items:center;justify-content:center;color:var(--faint);font:700 12px/1 var(--f-body);letter-spacing:.06em}
 .cri .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -934,7 +948,7 @@ function renderDistribuicao(){
     el("p",{class:"note",text:"Etapa pelo nome da campanha: meio = [MF] ou AQUECIMENTO; topo = [TF], ATRAÇÃO ou post impulsionado do Instagram. Ficam fora as campanhas [FF] e as de outros projetos e eventos ([C2G], [MDV], CNE, cadastro, venda, live). Hook rate = reproduções de 3 s ÷ impressões; ThruPlay = vídeo visto até o fim ou por 15 s; retenção 75% = quem chegou a 75% do vídeo ÷ reproduções de 3 s; engajamento = reações, comentários, salvamentos, compartilhamentos e reproduções. Rodando agora = anúncio ativo; os números são do ciclo inteiro."}));
 }
 
-let MSEL={t:null,o:null}, MCANAL="t";
+let MSEL={t:null,o:null}, MCANAL="t", MCRI={ord:"cmql",tipo:"todos"};
 function renderMaterial(){
   const box=document.getElementById("material");
   const LM=(MAT&&MAT.materiais)||[];
@@ -999,9 +1013,37 @@ function renderMaterial(){
   const pgsO=[...LO.reduce((g,l)=>{const k=l[8]||"", x=g.get(k)||{k,l:0,m:0,s:0}; x.l++; x.m+=l[4]; x.s+=l[7]||0; g.set(k,x); return g;},new Map()).values()].filter(x=>x.k).sort((a,b)=>b.l-a.l);
   const cardsPgO=pgsO.map(x=>cartaoPg(x.k,[["Leads",int(x.l)],["MQL",int(x.m)],["Qualificação",x.l?pct(div(x.m,x.l),0):"—"],["SQL",int(x.s)]]));
   const cmq=x=>x.m?x.sp/x.m:Infinity, MQLT=div(tot.sp,tot.m);
-  // do melhor para o pior custo por MQL; quem gastou sem MQL fica no fim (pelo gasto)
-  const cards=crs.filter(x=>x.k&&(x.sp>0||x.l)).sort((a,b)=>cmq(a)-cmq(b)||b.sp-a.sp).map((x,i)=>cartao(x,i,true));
-  const piores=crs.filter(x=>x.k&&x.sp>=50&&cmq(x)>MQLT).sort((a,b)=>cmq(b)-cmq(a)||b.sp-a.sp).slice(0,4);
+  // criativos: filtros (ordem e tipo), top 5 melhores e piores; entra no ranking quem já investiu a meta de custo por qualificado
+  const TIPO=k=>{const s=nomeA[k]||k||""; return /\[(VID|VD|VIDEO|VÍDEO)\]/i.test(s)?"vd":/\[(IMG|EST|ESTATICO|ESTÁTICO|CARROSSEL)\]/i.test(s)?"img":"";};
+  const META_Q=(PL.cmql&&PL.cmql[0])||MQLT||0, ctrX=x=>div(x.clk,x.imp)||0, QN=LTK?"comprador qualificado":"lead qualificado";
+  const ORDC={inv:["Investimento","investimento",(a,b)=>b.sp-a.sp],ctr:["CTR","CTR",(a,b)=>ctrX(b)-ctrX(a)],cmql:["Custo/lead qualif.","custo/"+QN,(a,b)=>cmq(a)-cmq(b)||b.sp-a.sp]};
+  const TIPOS=[["todos","Todos","criativos"],["vd","Vídeo","vídeos"],["img","Estático","estáticos"]];
+  const baseC=crs.filter(x=>x.k&&(x.sp>0||x.l)&&(MCRI.tipo==="todos"||TIPO(x.k)===MCRI.tipo));
+  const rankC=baseC.filter(x=>x.sp>=META_Q).sort(ORDC[MCRI.ord][2]), testeC=baseC.filter(x=>x.sp<META_Q).sort((a,b)=>b.sp-a.sp);
+  const melhoresC=rankC.slice(0,5), pioresC=MCRI.ord==="inv"?[]:rankC.slice(5).slice(-5).reverse();
+  const cartaoTop=(x,i,tom)=>{const nm=nomeA[x.k]||x.k, th=el("div",{class:"thumb",text:"CRIATIVO"}), u=thumbs[nm], ig=links[nm], c=x.m?x.sp/x.m:null;
+    if(u){const img=el("img",{src:u,alt:"",loading:"lazy",referrerpolicy:"no-referrer"}); img.addEventListener("error",()=>img.remove()); th.append(img);}
+    if(i!=null) th.append(el("span",{class:"rk",text:"#"+(i+1)}));
+    if(ig){const s=el("span",{class:"mtc-ig"}); s.innerHTML=OLHO; s.append("Ver no Instagram"); th.append(s);}
+    const big=MCRI.ord==="inv"?[brl(x.sp),"Investimento"]:MCRI.ord==="ctr"?[pct(ctrX(x),2),"CTR no link"]:[c==null?"Sem qualif.":brl(c),"Custo/"+QN];
+    const linhas=LTK?[["Leads no checkout",int(x.l)],["Qualificados",int(x.m)],["Compras",int(x.cp)],["CPA",x.cp?brl(div(x.sp,x.cp)):"—"],["CTR",pct(ctrX(x),2)],["Custo/qualif.",c==null?"—":brl(c)]]
+      :[["Leads",int(x.l)],["Qualificados",int(x.m)],["CTR",pct(ctrX(x),2)],["Custo/lead",x.l?brl(div(x.sp,x.l)):"—"],["Qualificação",x.l?pct(div(x.m,x.l),0):"—"],["Custo/qualif.",c==null?"—":brl(c)]];
+    return el("article",{class:"cri mtc",style:"cursor:default"},ig?el("a",{href:ig,target:"_blank",rel:"noopener",style:"display:block",title:"Ver no Instagram","aria-label":"Ver o criativo "+nm+" no Instagram"},th):th,
+      el("div",{class:"bd"},el("div",{class:"nm"},el("span",{text:nm})),el("div",{},el("b",{class:"mtc-big "+tom,text:big[0]}),el("small",{class:"mtc-lb",text:big[1]})),
+        el("dl",{},...linhas.map(([a,b])=>m(a,b))),el("div",{class:"mtc-inv"},el("dt",{text:"Investimento"}),el("dd",{text:brl(x.sp)}))));};
+  const segC=(lista,chave,rot)=>el("div",{class:"seg",role:"group","aria-label":rot},...lista.map(([v,l])=>{const b=el("button",{type:"button","aria-pressed":String(MCRI[chave]===v),text:l});
+    b.addEventListener("click",()=>{const y=scrollY; MCRI[chave]=v; renderMaterial(); scrollTo(0,y);}); return b;}));
+  const tpl=TIPOS.find(x=>x[0]===MCRI.tipo)[2];
+  const blocoCri=temT?sec(`Criativos · top 5 ${tpl} por ${ORDC[MCRI.ord][1]}`,null,
+    el("div",{class:"cri-ctl mtc-ctl"},segC(Object.entries(ORDC).map(([v,[l]])=>[v,l]),"ord","Ordenar criativos"),segC(TIPOS,"tipo","Tipo de criativo")),
+    el("p",{class:"note",style:"margin:0 0 4px",text:`Lead ligado ao criativo pela UTM do formulário · ${int(baseC.length)} ${tpl} com investimento ou lead no período · clique na imagem para abrir o anúncio`}),
+    el("p",{class:"note",style:"margin:0",text:`Entra no ranking o criativo que já investiu ${brl(META_Q)} no período (${PL.cmql?"a meta de":"o"} custo por ${QN}${PL.cmql?"":" médio do material"}) · abaixo disso fica em teste, sem posição`}),
+    melhoresC.length?el("h5",{class:"mtc-h bom",text:MCRI.ord==="inv"?"Top 5 · maior investimento":MCRI.ord==="ctr"?"Top 5 melhores · maior CTR":`Top 5 melhores · menor custo por ${QN}`}):el("p",{class:"note",text:"Nenhum criativo deste tipo investiu o suficiente para entrar no ranking."}),
+    melhoresC.length?el("div",{class:"mtc-grid"},...melhoresC.map((x,i)=>cartaoTop(x,i,"bom"))):null,
+    pioresC.length?el("h5",{class:"mtc-h ruim",text:MCRI.ord==="ctr"?"Top 5 piores · menor CTR":`Top 5 piores · maior custo por ${QN} ou sem ${QN}`}):null,
+    pioresC.length?el("div",{class:"mtc-grid"},...pioresC.map((x,i)=>cartaoTop(x,i,"ruim"))):null,
+    testeC.length?el("h5",{class:"mtc-h teste",text:`Em teste · investiu menos de ${brl(META_Q)}`}):null,
+    testeC.length?el("div",{class:"mtc-grid"},...testeC.map(x=>cartaoTop(x,null,"teste"))):null):null;
   const chev=(itens,o)=>el("div",{class:"mt-chev"+(o?" o":""),style:`grid-template-columns:repeat(${itens.length},minmax(0,1fr))`},...itens.map(([a,b,c])=>el("div",{},el("span",{text:a}),el("b",{class:"num",text:b}),el("small",{text:c}))));
   const titulo=(num,txt)=>txt;
   // funil do low ticket com as faixas do planejamento (verde, amarelo, vermelho)
@@ -1078,7 +1120,7 @@ function renderMaterial(){
     temT?tabela("Campanhas","ordenadas por investimento","Campanha",camps.map(x=>[[stt(x.k),curto(nomeC[x.k]||x.k||"Sem campanha na UTM")],x]),true):null,
     temT?tabela("Conjuntos","público de cada campanha, pela UTM term","Conjunto",conjs.map(x=>{const [c,j]=nomeJ[x.k]||[x.k.split("|")[0],x.k.split("|")[1]]; return [[el("span",{class:"st off",text:curto(nomeC[n(c)]||c).toUpperCase()}),j||"Sem conjunto na UTM"],x];}),false):null,
     temT&&cardsPgT.length?sec("Páginas","página de destino dos anúncios do material · gasto pelo destino de cada anúncio, leads pela página do formulário · clique para abrir",el("div",{class:"cri-grid"},...cardsPgT)):null,
-    temT?sec("Criativos · do melhor para o pior",el("div",{class:"mt-leg"},el("span",{},el("i",{class:"bom"}),`abaixo da média (${brl(MQLT,2)} por MQL)`),el("span",{},el("i",{class:"medio"}),"na média (±10%)"),el("span",{},el("i",{class:"ruim"}),"acima da média ou sem MQL"),el("span",{text:"· clique na imagem para ver no Instagram"})),el("div",{class:"cri-grid"},...cards)):null,
+    blocoCri,
     temT?tabela("Dia a dia","mais recente primeiro","Dia",dias.map(x=>[[dSem(x.k)+(x.k===M.ate?" · hoje (parcial)":"")],x]),true):null,
     blocoO,
     temO&&cardsPgO.length?sec("Páginas","páginas em que os leads orgânicos preencheram o formulário · clique para abrir",el("div",{class:"cri-grid"},...cardsPgO)):null,
