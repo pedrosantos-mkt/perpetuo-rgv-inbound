@@ -18,7 +18,8 @@ Painel no ar: https://perpetuo-rgv-inbound.vercel.app (Vercel, time grupo-r3). R
 ## Regras de negócio combinadas
 - Leads e MQL só do HubSpot, todas as origens. MQL = negócio do relatório "[CICLO] MQL - PERPÉTUO" criado no ciclo.
 - Investimento dos custos = Meta [FF] + Google. Card "Investimento total" mostra topo/meio/fundo (`etapas.py`).
-- Vendas = **cadeiras** (coluna D) da Planilha Comercial: canal Perpétuo, produto RGV, coluna L vazia/PERPETUO/MQL/Verificar. De Frente/live só conta se a pessoa já tinha oportunidade Perpétuo ativa com reunião agendada (`vendas.py`). Nunca alterar a planilha.
+- Vendas do ciclo atual = **cadeiras** (campo Quantidade) do HubSpot: negócio Método RGV que entrou em Dinheiro Em Casa ou depois (pipe principal) ou Contrato Assinado ou depois (pipe Boleto) no ciclo, sem cancelados e sem as origens Convocação Nacional, Resgate Convocação, Live, indicações e Clube R1 (`vendas.py`). Ciclos fechados seguem a regra antiga abaixo.
+- Ciclos fechados: vendas = **cadeiras** (coluna D) da Planilha Comercial: canal Perpétuo, produto RGV, coluna L vazia/PERPETUO/MQL/Verificar. De Frente/live só conta se a pessoa já tinha oportunidade Perpétuo ativa com reunião agendada (`vendas.py`). Nunca alterar a planilha.
 - Campanhas de material rico (etiquetas em `materiais.json`, ex.: [RAIOXTRIB]) ficam fora do funil do Perpétuo e aparecem só na aba Material Rico.
 - MQL vindos de live (`lives.json`: etiqueta da campanha, origem "Live" ou criado sem campanha na hora da live) continuam contando; o Dia a dia mostra a observação ao passar o mouse no MQL do dia.
 - Frentes (aba MQL diários frentes) pela UTM do formulário; programas do YouTube pelo utm_source (podcast, dono-com-dono, reality, jornal-r1, cases, china).

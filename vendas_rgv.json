@@ -1,5 +1,5 @@
 {
- "fonte": "Planilha Comercial (1GPPqdff…, aba Vendas): CANAL Perpétuo + PRODUTO RGV, pela coluna CICLO, só com a coluna L (Obs) vazia, PERPETUO, MQL ou \"Verificar\" (fora resgates, De Frente, outras ações, live e cancelado); RGV 46 conferido pelo print da planilha em 26/11/2026; De Frente/live só entram se a pessoa já tinha oportunidade do Perpétuo ativa com reunião agendada ao fechar",
+ "fonte": "RGV 46: HubSpot (Dinheiro Em Casa ou depois no pipe principal, Contrato Assinado ou depois no Boleto), lido em 16/12/2026 12:32; ciclos anteriores: Planilha Comercial",
  "vendas": [
   {
    "id": "55475656028",
@@ -2109,88 +2109,28 @@
    "data": "2026-11-03"
   },
   {
-   "id": "67724407181",
+   "id": "67092374443",
    "vendas": 1,
-   "valor": 20000.0,
+   "valor": 19800.0,
    "ciclo": "RGV 46",
-   "data": "2026-11-10"
+   "data": "2026-11-11",
+   "origem": "Sem origem"
   },
   {
    "id": "67318769202",
    "vendas": 2,
    "valor": 30000.0,
    "ciclo": "RGV 46",
-   "data": "2026-11-14"
-  },
-  {
-   "id": "67886673463",
-   "vendas": 1,
-   "valor": 19898.0,
-   "ciclo": "RGV 46",
-   "data": "2026-11-16"
+   "data": "2026-11-16",
+   "origem": "Sem origem"
   },
   {
    "id": "68013447511",
    "vendas": 2,
    "valor": 30000.0,
    "ciclo": "RGV 46",
-   "data": "2026-11-16"
-  },
-  {
-   "id": "68033982740",
-   "vendas": 1,
-   "valor": 12000.0,
-   "ciclo": "RGV 46",
-   "data": "2026-11-19"
-  },
-  {
-   "id": "68281050440",
-   "vendas": 1,
-   "valor": 11880.0,
-   "ciclo": "RGV 46",
-   "data": "2026-11-19"
-  },
-  {
-   "id": "66502758986",
-   "vendas": 3,
-   "valor": 40002.0,
-   "ciclo": "RGV 46",
-   "data": "2026-11-20"
-  },
-  {
-   "id": "68034274831",
-   "vendas": 2,
-   "valor": 24000.0,
-   "ciclo": "RGV 46",
-   "data": "2026-11-24"
-  },
-  {
-   "id": "68593472661",
-   "vendas": 2,
-   "valor": 27000.0,
-   "ciclo": "RGV 46",
-   "data": "2026-11-24"
-  },
-  {
-   "id": "66137683824",
-   "vendas": 1,
-   "valor": 11500.0,
-   "ciclo": "RGV 46",
-   "data": "2026-11-24"
-  },
-  {
-   "id": "67804647999",
-   "vendas": 1,
-   "valor": 12500.0,
-   "ciclo": "RGV 46",
-   "data": "2026-11-24"
-  },
-  {
-   "id": "65879158967",
-   "vendas": 2,
-   "valor": 31800.0,
-   "ciclo": "RGV 46",
-   "data": "2026-11-25"
+   "data": "2026-11-16",
+   "origem": "Sem origem"
   },
   {
    "id": "68045586238",
@@ -2198,7 +2138,138 @@
    "valor": 23880.0,
    "ciclo": "RGV 46",
    "data": "2026-11-17",
-   "regra": "De Frente com oportunidade Perpétuo ativa (reunião agendada antes de fechar)"
+   "origem": "Sem origem"
+  },
+  {
+   "id": "68281050440",
+   "vendas": 1,
+   "valor": 11880.0,
+   "ciclo": "RGV 46",
+   "data": "2026-11-19",
+   "origem": "Tráfego Pago - Meta Ads"
+  },
+  {
+   "id": "63433773961",
+   "vendas": 4,
+   "valor": 55600.0,
+   "ciclo": "RGV 46",
+   "data": "2026-11-24",
+   "origem": "Ação com Perdidos - Ativa"
+  },
+  {
+   "id": "66137683824",
+   "vendas": 1,
+   "valor": 11500.0,
+   "ciclo": "RGV 46",
+   "data": "2026-11-24",
+   "origem": "acao___de_frente_com_ricardo"
+  },
+  {
+   "id": "67804647999",
+   "vendas": 1,
+   "valor": 12500.0,
+   "ciclo": "RGV 46",
+   "data": "2026-11-24",
+   "origem": "Sem origem"
+  },
+  {
+   "id": "65879158967",
+   "vendas": 2,
+   "valor": 31800.0,
+   "ciclo": "RGV 46",
+   "data": "2026-11-25",
+   "origem": "Sem origem"
+  },
+  {
+   "id": "67884791161",
+   "vendas": 1,
+   "valor": 19800.0,
+   "ciclo": "RGV 46",
+   "data": "2026-11-25",
+   "origem": "Pesquisa Orgânica"
+  },
+  {
+   "id": "43474217218",
+   "vendas": 1,
+   "valor": 19800.0,
+   "ciclo": "RGV 46",
+   "data": "2026-11-26",
+   "origem": "Tráfego Pago - Meta Ads"
+  },
+  {
+   "id": "68504384306",
+   "vendas": 1,
+   "valor": 17880.0,
+   "ciclo": "RGV 46",
+   "data": "2026-11-27",
+   "origem": "Sem origem"
+  },
+  {
+   "id": "60141935285",
+   "vendas": 2,
+   "valor": 28000.0,
+   "ciclo": "RGV 46",
+   "data": "2026-12-01",
+   "origem": "Sem origem"
+  },
+  {
+   "id": "63566731885",
+   "vendas": 1,
+   "valor": 16900.0,
+   "ciclo": "RGV 46",
+   "data": "2026-12-02",
+   "origem": "Tráfego Pago - Meta Ads"
+  },
+  {
+   "id": "68731936082",
+   "vendas": 1,
+   "valor": 19800.0,
+   "ciclo": "RGV 46",
+   "data": "2026-12-03",
+   "origem": "Sem origem"
+  },
+  {
+   "id": "69010891099",
+   "vendas": 1,
+   "valor": 19800.0,
+   "ciclo": "RGV 46",
+   "data": "2026-12-03",
+   "origem": "Tráfego Pago - Meta Ads"
+  },
+  {
+   "id": "69011809543",
+   "vendas": 1,
+   "valor": 19800.0,
+   "ciclo": "RGV 46",
+   "data": "2026-12-06",
+   "origem": "Sem origem"
+  },
+  {
+   "id": "62959975959",
+   "vendas": 1,
+   "valor": 14900.0,
+   "ciclo": "RGV 46",
+   "data": "2026-12-08",
+   "origem": "Sem origem"
+  },
+  {
+   "id": "68913540512",
+   "vendas": 2,
+   "valor": 24000.0,
+   "ciclo": "RGV 46",
+   "data": "2026-12-08",
+   "origem": "Sem origem"
+  },
+  {
+   "id": "69003936875",
+   "vendas": 2,
+   "valor": 26000.0,
+   "ciclo": "RGV 46",
+   "data": "2026-12-11",
+   "origem": "Sem origem"
   }
- ]
+ ],
+ "fonte_ciclo": {
+  "RGV 46": "HubSpot"
+ }
 }

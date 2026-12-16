@@ -423,6 +423,10 @@ data['gran'] = M.get('ad_dia') and {
     **({'mql_dt': [[_dx(d.get('dt', {}).get(e)) for e in _ETP] for d in CRM['deals']],
         'safra': [[_dx(d['dt'].get(e)) for e in _ETP] for d in CRM.get('safra', [])]} if VISOES else {})}
 
+# de onde vêm as cadeiras do ciclo: HubSpot (ciclo atual) ou Planilha Comercial (ciclos fechados)
+_vj = os.path.join(AQUI, 'vendas_rgv.json')
+data['fonte_vendas'] = (json.load(open(_vj)).get('fonte_ciclo', {}) if os.path.exists(_vj) else {}).get(CICLO['nome'], 'Planilha Comercial')
+
 # MQL que vieram de live, por dia: continuam no total; viram observação ao passar o mouse no Dia a dia
 _ml = {}
 for d in CRM['deals']:

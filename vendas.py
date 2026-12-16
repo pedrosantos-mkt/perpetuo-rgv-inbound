@@ -1,73 +1,61 @@
-# Vendas do Perpétuo RGV (Planilha Comercial, aba Vendas: canal Perpétuo + produto RGV, ciclo da coluna K) pelo
-# Apps Script da planilha (planilha_vendas.gs, ?p=perpetuo; link no segredo VENDAS_URL). Regrava vendas_rgv.json;
-# sem o segredo ou se o script não responder, fica o vendas_rgv.json do repositório (última leitura à mão).
-import json, os, datetime as dt, requests
-from comum import AQUI, HS_HEAD, req
+# Vendas (cadeiras) do Perpétuo RGV.
+# Ciclo atual: HubSpot. Vale o negócio de produto "Método RGV" que entrou, dentro do ciclo, em Dinheiro Em Casa ou depois
+# (pipe Vendas Principal) ou em Contrato Assinado ou depois (pipe Boleto); cadeiras = campo "Quantidade"; data = primeira
+# entrada numa dessas etapas. Ficam fora os cancelados/perdidos e as origens de ORIGENS_FORA_VENDA (eventos, live, indicações, Clube R1).
+# Ciclos fechados: ficam como estão no vendas_rgv.json (última leitura da Planilha Comercial). Nunca alterar a planilha.
+import json, os, datetime as dt
+from comum import AQUI, HS_HEAD, req, CICLO, FECHADO, TZ
 
-def so_perpetuo(obs):
-    """Coluna L (Obs): vale venda sem observação ou marcada PERPETUO, MQL ou "Verificar" (contam como Perpétuo);
-    De Frente e live devolvem 'live' (decide o HubSpot, ver perpetuo_ativo); resgate, outras ações e cancelado ficam fora."""
-    import unicodedata
-    o = unicodedata.normalize('NFD', obs).encode('ascii', 'ignore').decode().upper().strip()
-    if o.startswith('DE FRENTE') or o.startswith('LIVE'): return 'live'
-    return not o or o.startswith('PERPETUO') or o.startswith('VERIFICAR') or o == 'MQL'
+PRINCIPAL, BOLETO = '749390743', '746355509'
+ETAPAS_VENDA = {PRINCIPAL: ['1121488310', '1089132034', '1089131937'],                               # Dinheiro Em Casa, Finalizando, Ganho
+                BOLETO: ['1086973556', '1100570524', '1086562153', '1086562154', '1086562155']}      # Contrato Assinado → Ganho
+# perdido, cancelamento solicitado/aprovado, cancelado, negado
+FORA_ETAPA = {'1089131938', '1141153638', '1108132472', '1108132473', '1086702654', '1113913861', '1100513687', '1173888280', '1086973557'}
+ORIGENS_FORA_VENDA = {'Convocação Nacional', 'Resgate Convocação', 'CNE On-line', 'Live', 'Indicação - Aluno RGV', 'Indicação - Clube R1',
+                      'Indicação - Lead', 'Indicação - Ricardo Nunes', 'Indicação - Grupo R1', 'Membro Clube R1', 'Funcionários - Clube R1'}
 
+if FECHADO:
+    print('ciclo fechado: vendas do vendas_rgv.json (Planilha Comercial)'); raise SystemExit(0)
 
-def perpetuo_ativo(deal_id, dia):
-    """Venda de live conta como Perpétuo se a pessoa já tinha oportunidade do Perpétuo ativa, com reunião agendada, ao fechar:
-    algum negócio dela (o próprio ou outro) nos pipelines do relatório de MQL, de origem que não seja Live nem as de fora,
-    que entrou em DIAG. Agendado (ou depois) até o dia da venda e não estava perdido antes disso.
-    Quem se inscreveu na live e fechou sem outra oportunidade ativa é conversão da live."""
-    import crm
-    H = {**HS_HEAD(), 'Content-Type': 'application/json'}
-    rd = lambda ii: req('POST', 'https://api.hubapi.com/crm/v3/objects/deals/batch/read', headers=H, json={
-        'inputs': [{'id': i} for i in ii], 'properties': crm.PROPS + ['origem_dos_negocios', 'hs_is_closed_lost', 'closedate']}).get('results', [])
-    a = req('POST', 'https://api.hubapi.com/crm/v4/associations/deals/contacts/batch/read', headers=H, json={'inputs': [{'id': deal_id}]})
-    cs = [str(t['toObjectId']) for r in a.get('results', []) for t in r['to']]
-    ids = {deal_id}
-    if cs:
-        b = req('POST', 'https://api.hubapi.com/crm/v4/associations/contacts/deals/batch/read', headers=H, json={'inputs': [{'id': c} for c in cs]})
-        ids |= {str(t['toObjectId']) for r in b.get('results', []) for t in r['to']}
-    for d in rd(sorted(ids)):
-        p = d['properties']
-        if p['pipeline'] not in (crm.PRINCIPAL, crm.PADRAO, crm.BOLETO): continue
-        if (p.get('origem_dos_negocios') or '') in crm.ORIGENS_FORA + ['Live']: continue
-        m = crm.datas(p).get('marcado')
-        perdido = p.get('hs_is_closed_lost') == 'true' and (p.get('closedate') or '9')[:10] < dia
-        if m and m <= dia and not perdido: return True
-    return False
+H = {**HS_HEAD(), 'Content-Type': 'application/json'}
+ini = int(dt.datetime.combine(CICLO['ini'], dt.time(), TZ).timestamp() * 1000)
+props = ['dealname', 'pipeline', 'dealstage', 'amount', 'quantidade', 'produto', 'origem_dos_negocios'] + \
+        [f'hs_v2_date_entered_{s}' for l in ETAPAS_VENDA.values() for s in l]
+deals = {}
+for pipe, sts in ETAPAS_VENDA.items():
+    for s in sts:
+        after = None
+        while True:
+            j = req('POST', 'https://api.hubapi.com/crm/v3/objects/deals/search', headers=H, json={
+                'filterGroups': [{'filters': [{'propertyName': f'hs_v2_date_entered_{s}', 'operator': 'GTE', 'value': str(ini)},
+                                              {'propertyName': 'pipeline', 'operator': 'EQ', 'value': pipe}]}],
+                'properties': props, 'limit': 200, **({'after': after} if after else {})})
+            for d in j.get('results', []): deals[d['id']] = d
+            after = (j.get('paging') or {}).get('next', {}).get('after')
+            if not after: break
 
+vendas, fora = [], {}
+for d in deals.values():
+    p = d['properties']
+    if not (p.get('produto') or '').startswith('Método RGV'): continue
+    ts = [p.get(f'hs_v2_date_entered_{s}') for s in ETAPAS_VENDA[p['pipeline']]]
+    dia = min(dt.datetime.fromisoformat(t.replace('Z', '+00:00')) for t in ts if t).astimezone(TZ).date()
+    if not (CICLO['ini'] <= dia <= CICLO['fim']): continue
+    orig = p.get('origem_dos_negocios') or 'Sem origem'
+    q = (p.get('quantidade') or '1').strip(); n = int(q[0]) if q[:1].isdigit() else 1
+    motivo = 'cancelado ou perdido' if p['dealstage'] in FORA_ETAPA else orig if orig in ORIGENS_FORA_VENDA else None
+    if motivo: fora[motivo] = fora.get(motivo, 0) + n; continue
+    vendas.append({'id': d['id'], 'vendas': n, 'valor': float(p.get('amount') or 0), 'ciclo': CICLO['nome'], 'data': dia.isoformat(), 'origem': orig})
+vendas.sort(key=lambda v: (v['data'], v['id']))
 
-url = os.environ.get('VENDAS_URL')
-if not url:
-    print('sem VENDAS_URL: vendas do vendas_rgv.json do repositório'); raise SystemExit(0)
-txt = None
-for t in range(3):
-    try:
-        r = requests.get(url, params={'p': 'perpetuo'}, timeout=60)
-        if r.status_code == 200 and '|' in r.text and '<html' not in r.text[:200].lower() and 'RGV' in r.text: txt = r.text; break
-        print('planilha respondeu', r.status_code, r.text[:80].replace('\n', ' '))
-    except Exception as e: print('planilha:', e)
-if not txt:
-    print('Apps Script sem a saída do Perpétuo: mantém o vendas_rgv.json do repositório'); raise SystemExit(0)
-if txt.split(';')[0].count('|') < 5:   # versão antiga do script, sem a coluna L: não dá para tirar as outras ações
-    print('Apps Script sem a coluna L (Obs): mantém o vendas_rgv.json do repositório'); raise SystemExit(0)
-vendas = []
-for g in filter(None, (x.strip() for x in txt.split(';'))):
-    i, n, cent, ciclo, dia, *obs = g.split('|')
-    if not ciclo.startswith('RGV'): continue
-    data = dt.date(int(dia[6:10]), int(dia[3:5]), int(dia[:2])).isoformat() if len(dia) >= 10 else ''
-    ok = so_perpetuo(obs[0] if obs else '')
-    if ok == 'live':
-        try: ok = bool(i.strip()) and perpetuo_ativo(i.strip(), data or '9999')
-        except Exception as e: print('HubSpot', i, e); ok = False
-        if ok: print('  live com oportunidade Perpétuo ativa → Perpétuo:', i, n)
-    if not ok: continue
-    vendas.append({'id': i, 'vendas': int(float(n or 0)), 'valor': int(cent) / 100, 'ciclo': ciclo, 'data': data})
 p = os.path.join(AQUI, 'vendas_rgv.json')
-fonte = 'Planilha Comercial (1GPPqdff…, aba Vendas): CANAL Perpétuo + PRODUTO RGV, pela coluna CICLO; lida pelo Apps Script da planilha em ' + \
-        dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))).strftime('%d/%m/%Y %H:%M')
-json.dump({'fonte': fonte, 'vendas': vendas}, open(p, 'w'), ensure_ascii=False, indent=1)
+j = json.load(open(p)) if os.path.exists(p) else {'vendas': []}
+agora = dt.datetime.now(TZ).strftime('%d/%m/%Y %H:%M')
+j['vendas'] = [v for v in j['vendas'] if v['ciclo'] != CICLO['nome']] + vendas
+j['fonte_ciclo'] = {**j.get('fonte_ciclo', {}), CICLO['nome']: 'HubSpot'}
+j['fonte'] = f"{CICLO['nome']}: HubSpot (Dinheiro Em Casa ou depois no pipe principal, Contrato Assinado ou depois no Boleto), lido em {agora}; ciclos anteriores: Planilha Comercial"
+json.dump(j, open(p, 'w'), ensure_ascii=False, indent=1)
 por = {}
-for v in vendas: por[v['ciclo']] = por.get(v['ciclo'], 0) + v['vendas']
-print(len(vendas), 'linhas de venda do Perpétuo RGV ·', ' · '.join(f'{c} {n}' for c, n in sorted(por.items())))
+for v in vendas: por[v['origem']] = por.get(v['origem'], 0) + v['vendas']
+print(len(vendas), 'negócios vendidos ·', sum(v['vendas'] for v in vendas), 'cadeiras ·', ' · '.join(f'{o} {n}' for o, n in sorted(por.items(), key=lambda x: -x[1])))
+print('fora (cadeiras):', ' · '.join(f'{o} {n}' for o, n in sorted(fora.items(), key=lambda x: -x[1])))
