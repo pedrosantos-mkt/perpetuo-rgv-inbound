@@ -41,10 +41,29 @@ de_material = lambda camp: any(tg in (camp or '').upper() for tg in TAGS_MATERIA
 ORIGENS_FORA = ['Indicação - Aluno RGV', 'Palestras', 'Indicação - Clube R1', 'Networking - Nunes', 'Convocação Nacional', 'Instagram - Stories',
                 'Indicação - Lead', 'Indicação - Ricardo Nunes', 'Outbound', 'Membro Clube R1', 'Funcionários - Clube R1', 'Café com Ricardo - MG',
                 'MSA - Cimed', 'Resgate Convocação', 'CNE On-line', 'Café com Ricardo - SP']
+# lives do ciclo (lives.json): o MQL continua contando; só ganha a marca 'live' para a observação no Dia a dia
+_lj = os.path.join(AQUI, 'lives.json')
+LIVES = json.load(open(_lj))['lives'] if os.path.exists(_lj) else []
+
+
+def de_live(p, cria):
+    """Nome da live de onde o negócio veio, ou None: etiqueta na campanha, origem 'Live' ou criado sem campanha na hora da live."""
+    camp = (p.get('utm_camp') or '').upper().replace(' ', ''); loc = cria.astimezone(TZ); dia = loc.date().isoformat()
+    for l in LIVES:
+        if any(tg in camp for tg in l.get('tags', [])): return l['nome']
+    if (p.get('origem_dos_negocios') or '') == 'Live':
+        return next((l['nome'] for l in LIVES if dia in l.get('dias', [])), 'Outras lives')
+    if not camp:
+        for l in LIVES:
+            h = l.get('horas')
+            if h and dia in l.get('dias', []) and h[0] <= loc.hour <= h[1]: return l['nome']
+    return None
+
+
 MENSAL_100K = lambda fx: bool(fx) and not (fx.startswith('Menor que 100') or fx.startswith('<'))
 ANUAL_100K = {'1 a 6 milhões por ano', '6 a 12 milhões por ano', '12 a 36 milhões por ano', '36 a 50 milhões por ano', 'Acima de 50 milhões'}
 STAGES = sorted({s for p in FASES.values() for l in p.values() for s in l})
-PROPS = ['dealname', 'pipeline', 'dealstage', 'createdate', 'utm_camp', 'faturamento_mensal_oficial', 'faturamento_anual', 'produto'] + \
+PROPS = ['dealname', 'pipeline', 'dealstage', 'createdate', 'utm_camp', 'faturamento_mensal_oficial', 'faturamento_anual', 'produto', 'origem_dos_negocios'] + \
         [f'hs_v2_date_entered_{s}' for s in STAGES]
 
 
@@ -133,7 +152,7 @@ def main():
                 ch = {e: p['dealstage'] in f[e] or any(p.get(f'hs_v2_date_entered_{s}') for s in f[e]) for e in ETAPAS}
             cria = dt.datetime.fromisoformat(p['createdate'].replace('Z', '+00:00'))
             out.append({'id': d['id'], 'dia': cria.astimezone(TZ).date().isoformat(), 'ts': int(cria.timestamp() * 1000), 'pipe': pipe, 'dt': datas(p),
-                        'emails': [em[c] for c in ass.get(d['id'], []) if em.get(c)], 'utm_camp': p.get('utm_camp') or '', 'mql': True,
+                        'emails': [em[c] for c in ass.get(d['id'], []) if em.get(c)], 'utm_camp': p.get('utm_camp') or '', 'mql': True, 'live': de_live(p, cria),
                         **{e: bool(v) for e, v in ch.items()}})
         print(n_mat, 'negócios de campanhas de material rico fora do Perpétuo', TAGS_MATERIAL)
         print(len(out), 'MQL (negócios do relatório [CICLO] MQL - PERPÉTUO) ·', ' · '.join(f"{e} {sum(x[e] for x in out)}" for e in ETAPAS))

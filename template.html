@@ -342,6 +342,9 @@ dialog.det::backdrop{background:rgba(0,0,0,.72)}
 
 /* tabelas: cabem na largura; no celular cada linha vira um cartão */
 .tw{border:1px solid var(--line-soft);border-radius:12px;overflow:hidden}
+td.tem-live{position:relative;cursor:help;text-decoration:underline dotted;text-underline-offset:4px}
+td.tem-live::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:middle}
+td.tem-live:hover::after{content:attr(data-tip);position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);z-index:30;white-space:pre;text-align:left;font-size:12px;line-height:1.5;font-weight:500;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 11px;box-shadow:0 8px 24px rgba(0,0,0,.45);text-decoration:none}
 .tw.scroll{max-height:460px;overflow-y:auto}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 th,td{padding:9px 7px;text-align:right;border-bottom:1px solid var(--line-soft);font-variant-numeric:tabular-nums}
@@ -822,11 +825,20 @@ function chartDia(){
     el("div",{class:"lg"},el("span",{},el("i",{style:"background:rgba(var(--ink-rgb),.22)"}),"Investimento"),el("span",{},el("i",{style:"background:var(--red)"}),"MQL"),SM?null:el("span",{},el("i",{style:"background:var(--muted)"}),"Meta do dia"),el("span",{},el("i",{style:"background:var(--ok)"}),"SQL")),wrap);
 }
 
+// MQL que vieram de live naquele dia: continuam no número; a observação aparece ao passar o mouse
+function tdLive(c,dia,mq){
+  const L=(DATA.mql_live||{})[dia]; if(!L) return c;
+  const tot=Object.values(L).reduce((a,b)=>a+b,0); if(!tot) return c;
+  c.classList.add("tem-live");
+  c.setAttribute("data-tip",`${int(tot)} de ${int(mq)} MQL vieram de live\n`+Object.entries(L).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`${n==="Outras lives"?n:"Live "+n}: ${int(v)}`).join("\n")+`\nSem as lives: ${int(mq-tot)}`);
+  return c;
+}
+
 function tabelaDia(){
   const H=["Dia","Investimento","CPM","CTR link","Cliques","Visitas","Leads","MQL","Meta MQL","Custo MQL","SQL","% SQL","Custo SQL","Cadeiras"];
   const tb=el("tbody");
   [...D].reverse().forEach((r,i)=>{const hj=PARC&&i===0, mq=r[12]||0; tb.append(el("tr",hj?{class:"hoje"}:{},td(dSem(r[0])+(hj?` · hoje até ${DATA.hora}`:""),"","num"),td(brl(r[1]),H[1]),td(brl(r[7],2),H[2],tone(r[7],META.cpm)),td(pct(r[8],2),H[3],tone(r[8],META.ctr,false)),
-    td(int(r[3]),H[4]),td(int(r[4]),H[5]),td(int(r[5]),H[6]),td(int(mq),H[7],hj?"":tone(mq,r[11],false)),td(hj&&r[11]!=null?int(r[11]*FR):int(r[11]),H[8]),
+    td(int(r[3]),H[4]),td(int(r[4]),H[5]),td(int(r[5]),H[6]),tdLive(td(int(mq),H[7],hj?"":tone(mq,r[11],false)),r[0],mq),td(hj&&r[11]!=null?int(r[11]*FR):int(r[11]),H[8]),
     td(brl(div(r[1],mq)),H[9],tone(div(r[1],mq),META.cpl)),td(int(r[6]),H[10]),td(pct(div(r[6],mq),0),H[11]),td(r[6]?brl(div(r[1],r[6])):"—",H[12],r[6]?tone(div(r[1],r[6]),META.custoSql):""),td(r[13]?int(r[13]):"—",H[13])))});
   const sm=k=>D.reduce((a,r)=>a+(r[k]||0),0), gsp=GG&&!GG.sem_gasto?GG.spend:0;
   return sec("Dia a dia",`mais recente primeiro · investimento do Meta por dia${gsp?"; o Google Ads não tem quebra por dia e entra no total":""} · leads, MQL e SQL do HubSpot no dia em que entraram (MQL e SQL pela criação do negócio) · cadeiras vendidas (Planilha Comercial) pela data da venda`,

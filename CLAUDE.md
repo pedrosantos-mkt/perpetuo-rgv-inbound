@@ -20,5 +20,6 @@ Painel no ar: https://perpetuo-rgv-inbound.vercel.app (Vercel, time grupo-r3). R
 - Investimento dos custos = Meta [FF] + Google. Card "Investimento total" mostra topo/meio/fundo (`etapas.py`).
 - Vendas = **cadeiras** (coluna D) da Planilha Comercial: canal Perpétuo, produto RGV, coluna L vazia/PERPETUO/MQL/Verificar. De Frente/live só conta se a pessoa já tinha oportunidade Perpétuo ativa com reunião agendada (`vendas.py`). Nunca alterar a planilha.
 - Campanhas de material rico (etiquetas em `materiais.json`, ex.: [RAIOXTRIB]) ficam fora do funil do Perpétuo e aparecem só na aba Material Rico.
+- MQL vindos de live (`lives.json`: etiqueta da campanha, origem "Live" ou criado sem campanha na hora da live) continuam contando; o Dia a dia mostra a observação ao passar o mouse no MQL do dia.
 - Frentes (aba MQL diários frentes) pela UTM do formulário; programas do YouTube pelo utm_source (podcast, dono-com-dono, reality, jornal-r1, cases, china).
 - Mudança visual grande: mostrar uma imagem antes de implementar.

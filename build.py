@@ -423,6 +423,12 @@ data['gran'] = M.get('ad_dia') and {
     **({'mql_dt': [[_dx(d.get('dt', {}).get(e)) for e in _ETP] for d in CRM['deals']],
         'safra': [[_dx(d['dt'].get(e)) for e in _ETP] for d in CRM.get('safra', [])]} if VISOES else {})}
 
+# MQL que vieram de live, por dia: continuam no total; viram observação ao passar o mouse no Dia a dia
+_ml = {}
+for d in CRM['deals']:
+    if d.get('live'): _ml.setdefault(d['dia'], {}); _ml[d['dia']][d['live']] = _ml[d['dia']].get(d['live'], 0) + 1
+data['mql_live'] = _ml
+
 saida = os.path.join(AQUI, 'site', 'c', slug(CICLO['nome']) + '.json') if FECHADO else os.path.join(AQUI, 'data.json')
 os.makedirs(os.path.dirname(saida), exist_ok=True)
 json.dump(data, open(saida, 'w'), ensure_ascii=False, separators=(',', ':'))
