@@ -1185,7 +1185,9 @@ function renderPaginas(){
 const tipoCri=n=>/\[(VD|VIDEO|REELS?)\]/i.test(n)?"vd":/\[(IMG|EST|ESTATICO|CARROSSEL|CAR)\]/i.test(n)?"img":"outro";
 function renderCriativos(){
   const box=document.getElementById("cri");
-  const todos=DATA.criativos.filter(r=>r.nome!=="(sem anúncio na UTM)").map(r=>({...r,...rc(r),tipo:tipoCri(r.nome)}));
+  // ativo/pausado é o status de agora: vem do ciclo atual (DATA0) e vale para qualquer ciclo ou período escolhido
+  const ST0=DATA0.criativos.some(r=>r.st!=null), ATV=new Set(DATA0.criativos.filter(r=>r.st===1).map(r=>r.nome));
+  const todos=DATA.criativos.filter(r=>r.nome!=="(sem anúncio na UTM)").map(r=>({...r,...rc(r),tipo:tipoCri(r.nome),st:ST0?(ATV.has(r.nome)?1:0):null}));
   const semUtm=DATA.criativos.find(r=>r.nome==="(sem anúncio na UTM)");
   const comGasto=todos.filter(r=>r.sp>0), t=rc(sumRows(todos));
   const ORD={spend:["Maior investimento",(a,b)=>b.sp-a.sp],lead:["Mais MQL",(a,b)=>b.m-a.m||b.l-a.l||b.sp-a.sp],cpl:["Menor custo por MQL",(a,b)=>(a.m?a.cmql:1e12-a.sp)-(b.m?b.cmql:1e12-b.sp)],
