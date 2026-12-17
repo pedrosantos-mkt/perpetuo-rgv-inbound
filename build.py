@@ -42,6 +42,10 @@ def midia(x):
                                 'pix': A(x, 'lead')})
 
 
+# criativo ativo = algum anúncio com esse nome está ACTIVE agora (já conta campanha e conjunto ligados); sem o campo (ciclo fechado) não sinaliza
+TEM_ST = any('effective_status' in a for a in M['ads'])
+ATIVOS_AD = {a['name'] for a in M['ads'] if a.get('effective_status') == 'ACTIVE'}
+
 # ---------- anúncios: URL de destino, post do Instagram, miniatura ----------
 camp_nome = {c['campaign_id']: c['campaign_name'] for c in M['camps']}
 info_ad = {}
@@ -354,7 +358,7 @@ data = {
     'daily': daily,
     'publicos': [{'nome': n, **limpa(pub[n]), 'bm': bm(M['pub_bm'].get(n))} for n in ORDEM_PUBLICO if n in pub],
     'paginas': sorted([{'nome': n, **limpa(v), **({'tambem': sorted(TAMBEM[n])} if TAMBEM.get(n) else {})} for n, v in pag.items()], key=lambda r: (-r.get('spend', 0), -r.get('lead', 0))),
-    'criativos': [{'nome': n, **limpa(v), **prev.get(n, {}), 'bm': bm(M['cre_bm'].get(n)) if n in M['cre_bm'] else None,
+    'criativos': [{'nome': n, **limpa(v), **prev.get(n, {}), **({'st': int(n in ATIVOS_AD)} if TEM_ST else {}), 'bm': bm(M['cre_bm'].get(n)) if n in M['cre_bm'] else None,
                    'onde': [x for x, _ in onde[n].most_common(3)] if n in onde else []}
                   for n, v in cre.items() if v.get('spend', 0) > 0 or v.get('lead', 0) > 0],
     'camps': camps_out,

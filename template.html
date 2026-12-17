@@ -379,6 +379,8 @@ th.grp{text-align:center;color:var(--faint);font-size:9.5px}
 .sep{border-right:1px solid var(--line-soft)}
 td.pg{font-size:12px}
 .st{font-size:9.5px;font-weight:800;letter-spacing:.08em;padding:3px 6px;border-radius:4px;margin-right:8px;white-space:nowrap}
+.cri-st{position:absolute;left:10px;bottom:10px;font:800 10px/1 var(--f-body);letter-spacing:.08em;padding:6px 8px;border-radius:6px;background:rgba(0,0,0,.78);color:#bbb}
+.cri-st.on{color:#fff;background:#12833f}
 .st.on{background:rgba(var(--ok-rgb),.15);color:var(--ok)} .st.off{background:var(--line-soft);color:var(--faint)}
 tr.extra td{color:var(--muted)}
 tr.hoje td{color:var(--muted);font-style:italic}
@@ -1137,7 +1139,7 @@ function renderMaterial(){
 
 // painel de criativos: todos os criativos do ciclo em cartões, com busca, tipo e ordenação
 let VIEW="funil";
-const CRI={q:"",tipo:"todos",ord:"spend"}, PGS={ord:"spend"};
+const CRI={q:"",tipo:"todos",ord:"spend",st:"todos"}, PGS={ord:"spend"};
 // aba Páginas: as páginas (URL de destino dos anúncios [FF]) que tiveram investimento no ciclo ou no período escolhido
 function renderPaginas(){
   const box=document.getElementById("pags");
@@ -1190,7 +1192,11 @@ function renderCriativos(){
     sql:["Mais SQL",(a,b)=>b.s-a.s||b.l-a.l],csql:["Menor custo por SQL",(a,b)=>(a.s?a.csql:1e12-a.sp)-(b.s?b.csql:1e12-b.sp)],
     ctr:["Maior CTR link",(a,b)=>((b.bm?.ctr_link??b.ctr)||0)-((a.bm?.ctr_link??a.ctr)||0)],tx:["Maior % SQL",(a,b)=>(b.tx||0)-(a.tx||0)||b.s-a.s]};
   const q=CRI.q.trim().toLowerCase();
-  const lista=todos.filter(r=>(CRI.tipo==="todos"||r.tipo===CRI.tipo)&&(!q||r.nome.toLowerCase().includes(q))).sort(ORD[CRI.ord][1]);
+  const TEMST=todos.some(r=>r.st!=null), stOk=r=>CRI.st==="todos"||!TEMST||(CRI.st==="on")===(r.st===1);
+  const lista=todos.filter(r=>(CRI.tipo==="todos"||r.tipo===CRI.tipo)&&stOk(r)&&(!q||r.nome.toLowerCase().includes(q))).sort(ORD[CRI.ord][1]);
+  const nOn=todos.filter(r=>r.st===1).length;
+  const segSt=TEMST?el("div",{class:"seg",role:"group","aria-label":"Status do anúncio"},...[["todos","Todos"],["on",`Ativos · ${int(nOn)}`],["off",`Pausados · ${int(todos.length-nOn)}`]].map(([v,l])=>{
+    const b=el("button",{type:"button","aria-pressed":String(CRI.st===v),text:l}); b.addEventListener("click",()=>{CRI.st=v; renderCriativos();}); return b;})):null;
   const busca=el("input",{type:"search",placeholder:"Buscar pelo nome do anúncio (ex.: AD09)",value:CRI.q,"aria-label":"Buscar criativo"});
   busca.addEventListener("input",()=>{CRI.q=busca.value; desenhaGrade();});
   const seg=el("div",{class:"seg",role:"group","aria-label":"Tipo de criativo"},...[["todos","Todos"],["vd","Vídeo"],["img","Imagem"]].map(([v,l])=>{
@@ -1201,12 +1207,13 @@ function renderCriativos(){
   const grade=el("div",{class:"cri-grid"});
   function desenhaGrade(){
     const q2=CRI.q.trim().toLowerCase();
-    const vis=todos.filter(r=>(CRI.tipo==="todos"||r.tipo===CRI.tipo)&&(!q2||r.nome.toLowerCase().includes(q2))).sort(ORD[CRI.ord][1]);
+    const vis=todos.filter(r=>(CRI.tipo==="todos"||r.tipo===CRI.tipo)&&stOk(r)&&(!q2||r.nome.toLowerCase().includes(q2))).sort(ORD[CRI.ord][1]);
     cont.textContent=`${int(vis.length)} de ${int(todos.length)} criativos`;
     grade.replaceChildren(...vis.map((r,i)=>{
       const th=el("div",{class:"thumb",text:r.tipo==="vd"?"VÍDEO":r.tipo==="img"?"IMAGEM":"CRIATIVO"});
       if(r.thumb){const img=el("img",{src:r.thumb,alt:"",loading:"lazy",referrerpolicy:"no-referrer"}); img.addEventListener("error",()=>img.remove()); th.append(img);}
       th.append(el("span",{class:"tag",text:r.tipo==="vd"?"VD":r.tipo==="img"?"IMG":"—"}),el("span",{class:"rk",text:"#"+(i+1)}));
+      if(r.st!=null) th.append(el("span",{class:"cri-st "+(r.st?"on":"off"),text:r.st?"ATIVO":"PAUSADO"}));
       const nm=el("div",{class:"nm"},el("span",{text:r.nome}));
       if(r.prev){const a=el("a",{class:"ver",href:r.prev,target:"_blank",rel:"noopener",title:"Ver no Instagram","aria-label":"Ver o criativo no Instagram: "+r.nome}); a.innerHTML=OLHO; nm.append(a);}
       const m=(dtx,v,cls)=>[el("div",{},el("dt",{text:dtx}),el("dd",{class:cls||"",text:v}))];
@@ -1229,7 +1236,7 @@ function renderCriativos(){
         kpi("MQL ligados a criativo",int(t.m),`de ${int(K.mql)} MQL · ${int(t.l)} leads · o resto veio sem anúncio, do Google ou do orgânico`),
         kpi("Custo por MQL dos criativos",brl(t.cmql),"meta "+brl(META.cpl)),
         kpi("SQL ligados a criativo",int(t.s),`custo ${brl(t.csql)} · ${pct(t.tx,1)} dos MQL`)),
-      el("div",{class:"cri-ctl"},busca,seg,ord,cont),grade,
+      el("div",{class:"cri-ctl"},busca,seg,segSt,ord,cont),grade,
       el("p",{class:"note",text:"Tipo pelo nome do anúncio ([VD] vídeo, [IMG] imagem). CPM e CTR do Gerenciador; connect = visitas ÷ cliques. Cores pelas metas do painel. Miniaturas antigas podem não carregar (o Meta expira o link); o olho abre o post no Instagram."})));
 }
 // detalhe do criativo: performance, retenção do vídeo (3 s → 100%), abandono por etapa e diagnóstico contra a mediana dos criativos do ciclo

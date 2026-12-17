@@ -78,7 +78,7 @@ ads_ins = etapa('m_ads_ins.json', lambda: sem_filtro('ad', 'campaign_id,adset_id
     f'{ACT}/insights', {'level': 'ad', 'fields': 'campaign_id,adset_id,adset_name,ad_id,ad_name,' + VID + ',' + BM, 'time_range': TR, 'filtering': fc, 'limit': 500}))
 def _ads():
     out, l = [], sorted({a['ad_id'] for a in ads_ins})
-    campos = ('id,name,adset_id,campaign_id,preview_shareable_link,creative{instagram_permalink_url,thumbnail_url,object_type,'
+    campos = ('id,name,effective_status,adset_id,campaign_id,preview_shareable_link,creative{instagram_permalink_url,thumbnail_url,object_type,'
               'asset_feed_spec{link_urls},object_story_spec{link_data{link,call_to_action},video_data{call_to_action}}}')
     n = 10 if FECHADO else 50   # por id, lotes de 50 com o criativo junto dão erro 500
     for i in range(0, len(l), n):
