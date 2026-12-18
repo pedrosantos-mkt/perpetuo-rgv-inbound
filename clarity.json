@@ -1894,6 +1894,104 @@
     "morto": 0.0,
     "volta": 0.0
    }
+  },
+  "2026-12-17": {
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario": {
+    "sess": 249,
+    "rol": 17251.5,
+    "ativo": 3029.0,
+    "raiva": 0.0,
+    "morto": 3.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-aula": {
+    "sess": 58,
+    "rol": 1876.16,
+    "ativo": 2184.0,
+    "raiva": 0.0,
+    "morto": 3.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria": {
+    "sess": 55,
+    "rol": 1052.46,
+    "ativo": 1826.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 5.0
+   },
+   "ricardonunes.metodorgv.com.br/stories-formulario": {
+    "sess": 34,
+    "rol": 3357.0,
+    "ativo": 1219.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria-obrigado": {
+    "sess": 31,
+    "rol": 2537.15,
+    "ativo": 469.0,
+    "raiva": 0.0,
+    "morto": 2.0,
+    "volta": 3.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-aula-v2": {
+    "sess": 8,
+    "rol": 137.08,
+    "ativo": 640.0,
+    "raiva": 0.0,
+    "morto": 2.0,
+    "volta": 1.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada-v2": {
+    "sess": 4,
+    "rol": 192.0,
+    "ativo": 144.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/v36": {
+    "sess": 3,
+    "rol": 32.0,
+    "ativo": 460.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario-g": {
+    "sess": 1,
+    "rol": 100.0,
+    "ativo": 4.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-video": {
+    "sess": 5,
+    "rol": 246.0,
+    "ativo": 65.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/caixaforte1": {
+    "sess": 1,
+    "rol": 78.5,
+    "ativo": 324.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario-v2": {
+    "sess": 8,
+    "rol": 56.96,
+    "ativo": 40.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   }
   }
  }
 }
