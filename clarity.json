@@ -2206,6 +2206,104 @@
     "morto": 0.0,
     "volta": 0.0
    }
+  },
+  "2026-12-21": {
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario": {
+    "sess": 184,
+    "rol": 12079.42,
+    "ativo": 3876.0,
+    "raiva": 0.0,
+    "morto": 5.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/stories-formulario": {
+    "sess": 66,
+    "rol": 6533.0,
+    "ativo": 2472.0,
+    "raiva": 0.0,
+    "morto": 6.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-aula": {
+    "sess": 53,
+    "rol": 1209.0,
+    "ativo": 1951.0,
+    "raiva": 0.0,
+    "morto": 2.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria-obrigado-d1": {
+    "sess": 2,
+    "rol": 198.66,
+    "ativo": 20.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada-v2": {
+    "sess": 46,
+    "rol": 633.52,
+    "ativo": 1818.0,
+    "raiva": 0.0,
+    "morto": 2.0,
+    "volta": 1.0
+   },
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria-obrigado": {
+    "sess": 4,
+    "rol": 363.0,
+    "ativo": 32.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-plano-de-negocio": {
+    "sess": 1,
+    "rol": 13.0,
+    "ativo": 24.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/manualrgv": {
+    "sess": 2,
+    "rol": 56.0,
+    "ativo": 30.0,
+    "raiva": 0.0,
+    "morto": 1.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/manual-reforma-tributaria": {
+    "sess": 1,
+    "rol": 16.0,
+    "ativo": 3.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-video": {
+    "sess": 3,
+    "rol": 164.25,
+    "ativo": 1830.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario-v2": {
+    "sess": 1,
+    "rol": 88.0,
+    "ativo": 20.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/v35-cenario-2027": {
+    "sess": 1,
+    "rol": 6.0,
+    "ativo": 1.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   }
   }
  }
 }
