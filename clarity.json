@@ -2710,6 +2710,56 @@
     "morto": 0.0,
     "volta": 0.0
    }
+  },
+  "2026-12-29": {
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-aula-v2": {
+    "sess": 9,
+    "rol": 206.25,
+    "ativo": 213.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-aula": {
+    "sess": 50,
+    "rol": 1601.0,
+    "ativo": 1302.0,
+    "raiva": 0.0,
+    "morto": 2.0,
+    "volta": 1.0
+   },
+   "ricardonunes.metodorgv.com.br/stories-formulario": {
+    "sess": 8,
+    "rol": 787.0,
+    "ativo": 494.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/v35-cenario-2027": {
+    "sess": 4,
+    "rol": 266.66,
+    "ativo": 22.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada-v2": {
+    "sess": 2,
+    "rol": 24.0,
+    "ativo": 0.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/perpetuo-funil-tributario": {
+    "sess": 1,
+    "rol": 19.0,
+    "ativo": 5.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   }
   }
  }
 }
