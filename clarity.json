@@ -2794,6 +2794,40 @@
     "morto": 0.0,
     "volta": 0.0
    }
+  },
+  "2026-12-31": {
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-aula": {
+    "sess": 29,
+    "rol": 761.0,
+    "ativo": 452.0,
+    "raiva": 0.0,
+    "morto": 2.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/xeque-mate-tributario-aula-v2": {
+    "sess": 12,
+    "rol": 227.0,
+    "ativo": 230.0,
+    "raiva": 0.0,
+    "morto": 1.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/rgv-da-virada-v2": {
+    "sess": 2,
+    "rol": 41.0,
+    "ativo": 12.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   },
+   "ricardonunes.metodorgv.com.br/stories-formulario": {
+    "sess": 1,
+    "rol": 94.0,
+    "ativo": 0.0,
+    "raiva": 0.0,
+    "morto": 0.0,
+    "volta": 0.0
+   }
   }
  }
 }
